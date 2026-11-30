@@ -1,0 +1,37 @@
+' GO2 console desktop launcher (ASCII only)
+' Double click: ensure service is running -> open Edge app window (no address bar).
+Option Explicit
+Dim ws, proj, edge, url, pyw, script, cmd, httpReachable, xhr, q
+q = Chr(34)
+
+proj = "C:\Users\99131\WorkBuddy\2026-11-18-10-26-34"
+edge = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+url  = "http://127.0.0.1:8080/"
+pyw  = proj & "\.venv\Scripts\pythonw.exe"
+script = proj & "\go2_console.py"
+
+Set ws = CreateObject("WScript.Shell")
+
+' 1) Check if service is up (HEAD request, short timeout)
+httpReachable = False
+On Error Resume Next
+Set xhr = CreateObject("MSXML2.XMLHTTP")
+xhr.open "HEAD", url, True
+xhr.send
+WScript.Sleep 1500
+If xhr.readyState = 4 And xhr.status = 200 Then httpReachable = True
+Set xhr = Nothing
+
+' 2) If down, start service silently in background
+If Not httpReachable Then
+    cmd = q & pyw & q & " " & q & script & q & " --no-browser --ip 192.168.12.1"
+    ws.CurrentDirectory = proj
+    ws.Run cmd, 0, False
+    WScript.Sleep 3000
+End If
+
+' 3) Open console in Edge app window
+cmd = q & edge & q & " --app=" & q & url & q & " --window-size=1440,900 --window-position=80,60"
+ws.Run cmd, 1, False
+
+Set ws = Nothing

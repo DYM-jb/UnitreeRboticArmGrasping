@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="kqFH3wEUUQgCCX57SBHSmI">
+<head data-page-node-id="M08W5eVNeDnao5BWSSfSzv">
+<meta charset="utf-8" data-page-node-id="QpqVLMrYmQulwhanqtTJjG">
+<meta name="viewport" content="width=device-width, initial-scale=1" data-page-node-id="IsmMXlBgbXDRmUPMGxa1n1">
+<title>GO2 抓取控制 · 现场检测与修正方案 v2</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --ink:#1f2328; --muted:#5b6570;
+    --line:rgba(0,0,0,.11); --code:#f3f4f6;
+    --blue:#185FA5; --green:#1D9E75; --red:#E24B4A; --amber:#BA7517;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    font-size:14px;line-height:1.75}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 22px 70px}
+  header{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:26px 28px;margin-bottom:18px}
+  h1{margin:0 0 8px;font-size:23px;font-weight:600;letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:13px}
+  .banner{margin-top:18px;padding:14px 16px;border-radius:10px;
+    background:#FCEBEB;border:1px solid #F09595;color:#791F1F;font-size:13.5px}
+  .banner b{font-weight:600}
+  .okbar{margin-top:10px;padding:12px 16px;border-radius:10px;
+    background:#E1F5EE;border:1px solid #9FE1CB;color:#085041;font-size:13.5px}
+  h2{font-size:17px;font-weight:600;margin:30px 0 12px;padding-bottom:8px;
+    border-bottom:1px solid var(--line)}
+  h3{font-size:14.5px;font-weight:600;margin:20px 0 8px}
+  .num{display:inline-block;min-width:26px;text-align:center;color:var(--blue);
+    font-weight:600;margin-right:8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:18px 20px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:#f0f2f5;font-weight:600;color:#3a4149}
+  code{background:var(--code);padding:1.5px 5px;border-radius:4px;
+    font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:12.5px}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:9px;
+    padding:13px 15px;overflow:auto;font-size:12.5px;line-height:1.6;
+    font-family:ui-monospace,Consolas,"Cascadia Mono",monospace}
+  pre code{background:none;padding:0}
+  .pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11.5px;
+    font-weight:600;white-space:nowrap}
+  .p-ok{background:#E1F5EE;color:#085041} .p-bad{background:#FCEBEB;color:#791F1F}
+  .p-warn{background:#FAEEDA;color:#633806} .p-info{background:#E6F1FB;color:#0C447C}
+  ul,ol{margin:8px 0 8px 4px;padding-left:20px}
+  li{margin:5px 0}
+  .muted{color:var(--muted)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}}
+  .kv{font-size:13px}
+  .kv div{padding:5px 0;border-bottom:1px dashed var(--line)}
+  .kv div:last-child{border-bottom:none}
+  .kv b{display:inline-block;min-width:132px;color:var(--muted);font-weight:500}
+  .note{background:#FAEEDA;border:1px solid #FAC775;border-radius:9px;
+    padding:12px 15px;font-size:13px;color:#633806;margin:12px 0}
+  .danger{background:#FCEBEB;border:1px solid #F09595;border-radius:9px;
+    padding:12px 15px;font-size:13px;color:#791F1F;margin:12px 0}
+  footer{margin-top:34px;color:var(--muted);font-size:12.5px;text-align:center}
+  .toc{columns:2;column-gap:26px;font-size:13px}
+  .toc a{color:var(--blue);text-decoration:none}
+  @media(max-width:720px){.toc{columns:1}}
+</style>
+</head>
+<body data-page-node-id="bMq3Gq76cFCQ3qBLhMmWH8">
+<div class="wrap" data-page-node-id="2J5dOuGOS5asQgCewgy9Pm">
+
+<header data-page-node-id="wZkMGAzNVcokORIyIj2HkA">
+  <h1 data-page-node-id="dXg9qf7OPDicvo1JVgSRCl">GO2 网页集成机械臂抓取控制 · 现场检测与修正方案</h1>
+  <div class="sub" data-page-node-id="A4jHv1DCAdCY1gyzrZc1IM">v2 · 2026-11-19 · 基于树莓派实测（SSH 只读检测，未触碰任何运动指令）</div>
+
+  <div class="banner" data-page-node-id="eQkp3rpPEv0BUL2TwXc7eF">
+    <b data-page-node-id="SR5hw91qixqx5SlhB8MNSb">本文件取代旧版《GO2抓取控制可行方案.html》（v1）。v1 的技术前提已被现场实测推翻，请勿再按 v1 实施。</b>
+    <div style="margin-top:6px" data-page-node-id="LI212Zj0w8oAtD12BsjAGA">v1 假设「树莓派通过 <code data-page-node-id="Grx70gzdBsHaI7hPswBAD9">/dev/ttyUSB0</code> 以 1&nbsp;Mbps 直接驱动 6 个 ST3215 舵机、使用 Feetech SCS 二进制协议」。
+    实测为：树莓派通过 <code data-page-node-id="jE30rAs1UygasVEIA23v7n">/dev/ttyUSB1</code> 以 <b data-page-node-id="BnOqqgnlgA4teXDVGhM8bF">115200</b> 向<b data-page-node-id="uwCddc8aeDlwEDOe7jeREx">机械臂下位机控制器</b>发送 <b data-page-node-id="1uM0ctu688mGKdMlhlfbeS">JSON 文本指令</b>，由下位机完成逆解与舵机驱动。
+    因此 v1 里基于 SCS 寄存器的 <code data-page-node-id="SXTZwCLNvG6i4SB8hPNqgJ">arm_bus.py</code> / <code data-page-node-id="XSnFuiRsaqF1oYBk9fy3Mq">arm_probe.py</code> / <code data-page-node-id="8ymUfZ5bv7nR9jcHa5hJrk">arm_server.py</code> 全部不适用。</div>
+  </div>
+
+  <div class="okbar" data-page-node-id="Et3GXbCpFq6yjNTGVLMG1w">
+    <b data-page-node-id="lGvXu2bcV37POADb5EeaiS">更重要的发现：厂商的机械臂控制程序并没有丢失。</b>
+    它完整保留在 <code data-page-node-id="GQIUdkBaGeOw3wQauvxfxp">/home/unitree/zulin/</code>（含 <code data-page-node-id="lVwcZASgH7HImeGzZGbAmM">jixiebi.py</code> 控制逻辑、Redis 编排、
+    <code data-page-node-id="uALRub4xGqjHTP0bExfIZh">zulin.zip</code> 92&nbsp;MB 备份）。这意味着无需从零写协议，直接复用厂商已验证的指令集即可。
+  </div>
+</header>
+
+<div class="card" data-page-node-id="FVH3XnjwtDUT66cBj88cLc">
+  <div class="toc" data-page-node-id="r1w1RadJ09UKrUuu5MiK0g">
+    <a href="#s1" data-page-node-id="LPVxBLdvdDyGTc1zB37kQc">1. 一句话结论</a><br data-page-node-id="UjWgxfMX0LPKT19hK2MKz8">
+    <a href="#s2" data-page-node-id="rTDe4cTX55dNqoFuJrL3La">2. 凭据与链路验收</a><br data-page-node-id="gF7NM3oPdbu3JCkVsuvad2">
+    <a href="#s3" data-page-node-id="NLH7NEY2XdK32AS1kgbX0u">3. 现场实测数据</a><br data-page-node-id="GFtIVRy3yOPLsac5lINSnj">
+    <a href="#s4" data-page-node-id="GuFcpJpv9dkxKFe1VwiWWA">4. 架构纠正对照表</a><br data-page-node-id="zzwDz8z5h11nmrDqiqdJO9">
+    <a href="#s5" data-page-node-id="WjceiJ9iRrgjXY2zxB6hlw">5. 厂商遗留程序清单</a><br data-page-node-id="1pn9yG43zI9yHSomV0as9k">
+    <a href="#s6" data-page-node-id="ebm1skWWle3LJv19yXkqkQ">6. 真实协议与指令集（核心资产）</a><br data-page-node-id="l3OEJot5N6IOaWEEcnuZlh">
+    <a href="#s7" data-page-node-id="N8SX66kpXrnZCPnhSERoHe">7. 当前唯一硬阻塞</a><br data-page-node-id="Pmdl8w2bOJG4sVRQ3T8r52">
+    <a href="#s8" data-page-node-id="IFQAmEglVTy1GAY4IAlXbe">8. 修正后的两条技术路线</a><br data-page-node-id="FICgMmlddpO5IpzQkru2PI">
+    <a href="#s9" data-page-node-id="1DOxfR2VGYO6gfuMOqhFhE">9. GO2 网页集成设计</a><br data-page-node-id="Iz8jqh7LTVHRA6YUGBVuLp">
+    <a href="#s10" data-page-node-id="gBniiHHEpRDaCe4DSGyzte">10. 分阶段实施与验收</a><br data-page-node-id="YWt2R5F2nEAh0nNp1uMtGi">
+    <a href="#s11" data-page-node-id="guaeeDISxbkazwHBS4I98i">11. 本轮安全边界（精确说明）</a><br data-page-node-id="5reQU6dNVnD8lflk3e6rsH">
+    <a href="#s12" data-page-node-id="wAWPvUeLjoxn2hYWZO68Yc">12. 下一步需要你确认</a>
+  </div>
+</div>
+
+<h2 id="s1" data-page-node-id="RUMO8nBlGWWoLzow62MhAS"><span class="num" data-page-node-id="EgnnUKYWEF7dMDHPhoVoHR">1</span>一句话结论</h2>
+<div class="card" data-page-node-id="U5dqzGA7t2iiw0FRRQxBPi">
+  <p style="margin-top:0" data-page-node-id="57sQ9fAqJSb5NbHumCNRM4">网络、SSH、凭据、系统环境<b data-page-node-id="1VXJJqs4j0cHHA6TmJpD8n">全部打通并验收通过</b>；但现场检测发现真实控制架构与原计划完全不同，
+  且<b data-page-node-id="9CzUaEdvQAEvAPXCtQY9Op">机械臂控制器的串口 <code data-page-node-id="oT2FR8OUFWhU2yl8bqA84p">/dev/ttyUSB1</code> 当前不存在</b>——这是现在唯一的硬阻塞。</p>
+  <p style="margin-bottom:0" data-page-node-id="zXhZ8ImV1H2V6dr6h4bYN8">方向上反而是好消息：厂商程序还在、指令集明确、上层 Redis 通道现成，
+  工作量从「重写整套总线驱动」降为「写一个很薄的转发层 + GO2 网页加面板」。</p>
+</div>
+
+<h2 id="s2" data-page-node-id="YrxNnaYHQm9mRbTnxCMVQZ"><span class="num" data-page-node-id="afJFA8YTS6l4I1RMqOC94m">2</span>凭据与链路验收</h2>
+<div class="card" data-page-node-id="PEF2ft8C5WhCGnUMoQVl4U">
+  <table data-page-node-id="eotGA3AKXM79r8hJ9uiHhw">
+    <tr data-page-node-id="iQgWV21VwbkBxUTuCwozYW"><th data-page-node-id="m1GEeAKueBd4J7QxiVPBLK">项</th><th data-page-node-id="MIZO7q8QrtJfFXFUdYiW7i">结果</th><th data-page-node-id="3bsXJY0oyBCw8gDB2F5csm">判定</th></tr>
+    <tr data-page-node-id="yy0gV6hoBgwA0GD3lnBe8v"><td data-page-node-id="HlCmi6u5esz4CsjdeUGDzz">SSH 账户</td><td data-page-node-id="Bwcw73eBpGRYzVVnpEc7Jk"><code data-page-node-id="6AL74pZBZttekUSotMAswy">unitree / 12345678</code> @ <code data-page-node-id="4nj0k4VLlwZJq0QSsIx2VX">192.168.20.192</code></td><td data-page-node-id="TQ8IWz6B2dBwRdj5aXly0g"><span class="pill p-ok" data-page-node-id="8EZZfYZkx1oAAjzdjLGEud">认证成功</span></td></tr>
+    <tr data-page-node-id="eE3KvGMlhjTn5GjIgKXFoL"><td data-page-node-id="pmsXkBLEvN3XMyfTtSqde1">此前两组</td><td data-page-node-id="wSSs3QDYYW95TRKYQYxhLf"><code data-page-node-id="GPO3Einm0X8BrHDEaUJLSh">pi/raspberry</code>、<code data-page-node-id="Y2UjVELl75Ds2mLbMMPcHb">unitree/123</code> 及另外 10 组常见组合均失败</td><td data-page-node-id="hmbAZVCqXlgylAeeFlLVy7"><span class="pill p-warn" data-page-node-id="0vmH6wS5MJDVL76QjyEYmX">已排除</span></td></tr>
+    <tr data-page-node-id="HtEaK39b8tYZlnH52DamnC"><td data-page-node-id="5hWcJVJdYvUxJEHw1OCz3L">服务端认证方式</td><td data-page-node-id="z71NC1ueUVLdTcI0V57xMq"><code data-page-node-id="aqUeB5uEt4pMDsSt0Lo7z3">publickey, password</code>（密码登录开放，未被封锁）</td><td data-page-node-id="zFyK7dvMKN8tGqZDSMiZvK"><span class="pill p-ok" data-page-node-id="nzifLTiPJgUY0qrAPhjjwn">正常</span></td></tr>
+    <tr data-page-node-id="rrQQ4VHCz0QC1EDQjGCDxE"><td data-page-node-id="RJDopasS3XoAfF4b6KWx3i">链路</td><td data-page-node-id="CORO6qWKo6eBB0Bj58xVNG">访客 WiFi 同网段，TCP 22 可达 0.22s，无 AP 隔离</td><td data-page-node-id="HP1DO8ZQXtFORgEvyDteAt"><span class="pill p-ok" data-page-node-id="scruJxe6fCOvXTozofowOk">通过</span></td></tr>
+    <tr data-page-node-id="6So9IFlr4gbgJaUdylZeEE"><td data-page-node-id="LrOwZDr7VS3PXfFxRox10l">banner</td><td data-page-node-id="VTaeC1MecmIQ2WZt0XesU1"><code data-page-node-id="cHyuCNwltTE4CdT5Y9975s">SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u3</code></td><td data-page-node-id="eicDAacDtkZPMHT7KWA27q"><span class="pill p-info" data-page-node-id="JmZdq93n7yGoHVP7CrrXvN">Debian 12</span></td></tr>
+  </table>
+  <p class="muted" style="margin-bottom:0" data-page-node-id="oNTVUcH7QdtsWD1X3beOT6">主机名 <code data-page-node-id="4FVSTvtcFOtiVRM4iyH6sy">raspberrypi</code>；有线网卡仍只有 IPv6 link-local，实际通信走 <code data-page-node-id="NR0TigXlI9rGckAxuP9oNY">wlan0 = 192.168.20.192/24</code>。</p>
+</div>
+
+<h2 id="s3" data-page-node-id="vg5YgRSwWbGETKanAizcFS"><span class="num" data-page-node-id="Ii4ojk9VDjqXUDaqF0fPD8">3</span>现场实测数据</h2>
+<div class="grid" data-page-node-id="kBRFystGJ5CpjEnRuv0X01">
+  <div class="card kv" data-page-node-id="nkzudZMypY0qXWs8blNOnj">
+    <div data-page-node-id="EiQnSUOapiNrt4qcGsj84d"><b data-page-node-id="dzLawzjpjIZHPefbjTFB6C">硬件</b> aarch64，内核 <code data-page-node-id="VzEmDegaPKDEnwE1VwNKt6">6.6.31+rpt-rpi-2712</code>（Pi 5 平台）</div>
+    <div data-page-node-id="N5DkSwT2JDAcDbzLuwrwEC"><b data-page-node-id="f9NgODjmTAsDCkx59O7XcF">系统</b> Debian GNU/Linux 12 (bookworm)</div>
+    <div data-page-node-id="EkQNnaZvmIHID8QCBxtpmP"><b data-page-node-id="EdIVXAAZUDgvzmGESXObES">Python</b> 3.11.2 @ <code data-page-node-id="dEr39jDEZ4uoSHvGBxuzMy">/usr/bin/python3</code></div>
+    <div data-page-node-id="HKuASAuFHSlGiBzoQEkrTP"><b data-page-node-id="2EOdKMDbm3P7evEkugKv9m">pyserial</b> 3.5（系统自带，无需安装）</div>
+    <div data-page-node-id="5AvfnIR1WAhCwjm9FnwCwl"><b data-page-node-id="D8Pu08mXlUjpdOcb4ia0uM">用户组</b> <code data-page-node-id="18DFWy1Gs9NjIwVCRfGPsU">dialout, sudo, gpio, i2c, spi, netdev</code> → 串口权限充分</div>
+    <div data-page-node-id="O3h7Wek81drgHvQksZUZo5"><b data-page-node-id="F4IMhAbofvHSA8BpmkcHGG">磁盘</b> 29G，已用 6.5G（24%）</div>
+    <div data-page-node-id="g9QKHuIkODSnQ72VJH8RPy"><b data-page-node-id="rPxujPLa9rlLRiGzjOKy9G">供电</b> <code data-page-node-id="GCGVEAlnya56wc2dPjQt2n">throttled=0x0</code>，无欠压；核心电压 0.872V</div>
+    <div data-page-node-id="jB70Mx1JGRifCF3TtRkYvA"><b data-page-node-id="SDnlQKdiIb3nNNRZOdgr3P">开机</b> 已运行 12 分钟，负载 0.00</div>
+  </div>
+  <div class="card kv" data-page-node-id="eZuF0rRRRVN8WCpY7t7hII">
+    <div data-page-node-id="wpHQXYHKDw6MB1QuPVXH4L"><b data-page-node-id="7qYSrBNCLBGHH5rWhu3IFM">/dev/ttyUSB0</b> CH340（<code data-page-node-id="MkNCbBO3u6ROfTc2Q5ej4j">1a86:7523</code> QinHeng），<code data-page-node-id="LmqHBQ4NDVX3qFhwxyKrZJ">stty</code> 当前 57600</div>
+    <div data-page-node-id="36CExX7GLalpGtKknSnsAS"><b data-page-node-id="Fmf8HR1VOeTc8WpZ8sDeyW">/dev/ttyAMA10</b> 板载 PL011 UART，<code data-page-node-id="2pCiAKqTTP0pErBMYABNPf">/dev/serial0</code> 指向它</div>
+    <div data-page-node-id="Yk00a4gHH10FD2hyI5PI8j"><b data-page-node-id="zbORufYCo9F81hSHdhqN1V">占用</b> <code data-page-node-id="ND0uYKJi0JT8xxFbawBfif">serial-getty@ttyAMA10.service</code> active → 被内核 console 占用</div>
+    <div data-page-node-id="7htbQSPTxbFA0XpZc9Wm2V"><b data-page-node-id="6dB7L5cOULDWbS8PWw5Mjc">/dev/ttyUSB1</b> <span style="color:#A32D2D;font-weight:600" data-page-node-id="1SgZKMM68SRsVBZfdv395E">不存在</span> ← 厂商预期的机械臂口</div>
+    <div data-page-node-id="pDGhCsDaRxrZubmwjYKz2Y"><b data-page-node-id="xrotUCFIiunh2d61FjDwCs">USB 枚举</b> 全历史仅 1 个串口转换器；其余为 Logitech 接收器、Intel 无线</div>
+    <div data-page-node-id="ppG1CwulP9bTixmmLrq7fo"><b data-page-node-id="ZqTvGYwvQbDkDEuvs0GbEV">监听端口</b> 22 / 631 / 33211 / <b data-page-node-id="pXoCNNYkOwbv2n6AfOIjPn">6379 (redis-server 0.0.0.0)</b></div>
+    <div data-page-node-id="TJeDWv65CvftFEwyTaeeQp"><b data-page-node-id="5dMmIUMcG0EQXgfHUrTOFb">Redis 主机</b> <code data-page-node-id="gDoD44a9cnmWSbkonl4Fro">g1-redis.local</code> 解析失败，subscribe 已重试 136 次</div>
+    <div data-page-node-id="jjWjGSXuZBw9z7qhVVP2yF"><b data-page-node-id="xha8REtVoiwlj4GsQrTaPG">服务</b> <code data-page-node-id="uc7nmu9jkSqFsAxljwhjc3">subscribe.service</code>（user，enabled，active，PID 798）</div>
+  </div>
+</div>
+<div class="note" data-page-node-id="d8qHO09b2CqBFNWPOTT0o8">
+  <b data-page-node-id="tZKm2VwuhkfEqZKatW2mmM">体检为什么扫不到舵机（现已解释清楚）：</b>体检脚本扫的是 <code data-page-node-id="ryh6V1wAHikpbxf6pduNOH">/dev/ttyUSB0</code> 和 <code data-page-node-id="88GZjIsT77Ykg2MDViexU2">/dev/ttyAMA10</code>，
+  并发送 Feetech SCS 二进制 PING。但 <code data-page-node-id="MLdOtJRfUW0dIC9uML9Dfr">ttyUSB0</code> 是 <b data-page-node-id="5D3OH0NwtwqfvmnrLdQC8Z">UWB 跟随模块</b>、<code data-page-node-id="B5qEygIaL7dwVWSpzB5mcF">ttyAMA10</code> 是<b data-page-node-id="UNIpOaYk6UkRxW9WEkze80">系统控制台</b>，
+  机械臂根本不在这两个口上，协议也不是 SCS —— 所以 0 响应是必然的，<b data-page-node-id="JoSN6xNoD71kGBFTBf5zOe">不代表舵机坏了</b>。
+</div>
+
+<h2 id="s4" data-page-node-id="ciBDUwnjCPNfGiAKaiZowj"><span class="num" data-page-node-id="Uh3LZvkX7zMS73eOTtgZTz">4</span>架构纠正对照表</h2>
+<div class="card" data-page-node-id="xCd2DZlA9UEOHhzPV3Uf52">
+  <table data-page-node-id="AfBk4FAozClDEEJoYsLtVy">
+    <tr data-page-node-id="1HvkHxXNP1mMAsYrIxmrmX"><th data-page-node-id="bZ9mgwPPhEDx6dOJaPxZUB">维度</th><th data-page-node-id="KOwmY00o1INGmTvwFCKc2r">v1 原假设（作废）</th><th data-page-node-id="cMLUMQUxwhOaB1pIFTUTM6">现场实测（v2 采用）</th></tr>
+    <tr data-page-node-id="jEX22jpYaUH6KAN9VtwHbt"><td data-page-node-id="y1GeCqupxYKfiHejFOkYGe">协议</td><td data-page-node-id="99JkNvjmhblggRBAtp4Gp4">Feetech SCS 二进制帧 <code data-page-node-id="9h0pGOKJ95HnVrwwNgVcsK">FF FF ID LEN ... CHK</code></td><td data-page-node-id="XQQJ9COqAyRHocFl9SqVC6"><b data-page-node-id="XJqnROMqh6UWMonmWkFjwH">JSON 文本 + 换行</b>，UTF-8，字段 <code data-page-node-id="2I9KcicHuKaOJuyn3zRDAH">T</code> 为指令码</td></tr>
+    <tr data-page-node-id="uWA64SSNWo7ZIhCE4BJ910"><td data-page-node-id="bTCdBbBlisjhupmvtMJ2YB">波特率</td><td data-page-node-id="ksTim3Qc2BKCcF0F1FDGlK">1,000,000</td><td data-page-node-id="0nBFQTaR1BZ5BNwBcaYjSX"><b data-page-node-id="FZWiCHDJcNQR2jskZ9lPne">115,200</b></td></tr>
+    <tr data-page-node-id="rCuAQQMQLSp81bdg1xbMvb"><td data-page-node-id="tdrwJDJuIP6IMp480h8FuH">串口</td><td data-page-node-id="xVh1lfcdKvsrHXHkFKB7tl"><code data-page-node-id="c8M49cR23O13VWrSPM4Mcv">/dev/ttyUSB0</code> 直连舵机总线</td><td data-page-node-id="BPqNJPquPu0aytLK9zHJbr"><code data-page-node-id="SJFXPTcyX0tHlBVjhwLJDQ">/dev/ttyUSB1</code> 连<b data-page-node-id="IgdRW7i8W1wLmglHVuwwOe">下位机控制器</b>；<code data-page-node-id="9Vnkdk8ofrNg53hFqDgdwE">ttyUSB0</code> 属 UWB</td></tr>
+    <tr data-page-node-id="rpZmTxDB5cOTB9bIiCA5TY"><td data-page-node-id="bZVSYLDoGmGTby1MUjn0Gb">控制主体</td><td data-page-node-id="aht1kAnnJi1HHoVkD0YdFJ">树莓派读写 6 个舵机寄存器直接驱动</td><td data-page-node-id="ukrAFTGZ1EbbCIzaYKXVVS">树莓派只发高层指令；<b data-page-node-id="k0oENYE3mOYGw7vbE6CvWq">逆解 + 舵机驱动在下位机</b>完成</td></tr>
+    <tr data-page-node-id="c7EqS5hCAD7bFdDIzqs6XN"><td data-page-node-id="UX9oZIKQabIcTxX24SiSse">舵机 ID</td><td data-page-node-id="Hdn4WEANIkYeSDuNoiXtX6">需扫描 1~6 并逐个配置</td><td data-page-node-id="hFH6WRXpGjCA1P7cg2bo77">树莓派侧<b data-page-node-id="H8QQwpLm4v4HORENxauylT">无 ID 概念</b>，由下位机内部管理</td></tr>
+    <tr data-page-node-id="skc4uUpWrLLcVMMNswTPdl"><td data-page-node-id="3mhIsWhe3epHLFRCnouK43">上层通道</td><td data-page-node-id="TmP34WqV4kLHcWvDia30t1">自写 HTTP <code data-page-node-id="GjPBUJBBDtB4leX2H7BC8G">arm_server.py</code>:8090</td><td data-page-node-id="JNpGaucdCBf4ZW0F2cGSS1">厂商 <b data-page-node-id="JlyOdoJs8TWRmfpgbdGlo0">Redis Pub/Sub</b>（<code data-page-node-id="exv2fs5YYjKuEzTJWcGoxA">arm_channel_5</code> 等）</td></tr>
+    <tr data-page-node-id="AxludI1PIKo5COyLrxa75R"><td data-page-node-id="CcAwNgdljN9UFTP7aQ5WHz">程序存量</td><td data-page-node-id="oiuAaUekxi74zHO3PUh4um">以为旧程序没保留，需从零重建</td><td data-page-node-id="44oyR8e2CYHl3DnvSzTZAg"><b data-page-node-id="yVnbypYtZE8L5gI96WK5Af">完整保留</b>于 <code data-page-node-id="GUOfQqcsIj6fV01sM1uQ27">~/zulin/</code> + 92MB zip 备份</td></tr>
+    <tr data-page-node-id="zjrisv8Awz4TPmDZAdOp9K"><td data-page-node-id="NiZMHRQa6pOoaG8DeCMORm">扭矩/限位</td><td data-page-node-id="cfseVYLqlQeR0SWIo9pbze">打算在树莓派侧自行实现</td><td data-page-node-id="R6ihc5NLhzthMqZNpT84XB">下位机已封装；树莓派侧只需软限位与急停策略</td></tr>
+  </table>
+</div>
+
+<h2 id="s5" data-page-node-id="0iFEeQy991O9IoR3OHNlqq"><span class="num" data-page-node-id="71iottp305PYnl6G04LTwu">5</span>厂商遗留程序清单</h2>
+<div class="card" data-page-node-id="ZS6gpWOyG9GQ4eCdgTgqwI">
+  <table data-page-node-id="GnMswHDRyXhvBjNp6pyeNo">
+    <tr data-page-node-id="mZiS0Emem2MWdC9mXYjDhT"><th data-page-node-id="Eo9OMNJBO8h5PhdQcGkDch">文件</th><th data-page-node-id="FpJZsrYEmdX2qwA3X0iLrq">大小</th><th data-page-node-id="NsKdg9MYKSSsfAvnml3EbD">作用</th></tr>
+    <tr data-page-node-id="bTc9OYzkjlXZndv9kDCwjh"><td data-page-node-id="pOOuZ3MugwqLT8J6aOdO6P"><code data-page-node-id="FQoMfhxlFFfw5F6wTJUrtQ">jixiebi.py</code></td><td data-page-node-id="yu7vjW9aXhfxvS3giX51wF">13.5 KB</td><td data-page-node-id="JdE6rzEUFKgac0j7NvTAlB"><b data-page-node-id="I6tgeWmRAXjixndGNI4Fj7">机械臂控制核心</b>：串口 JSON 指令、夹爪步进、回中位、Redis 订阅</td></tr>
+    <tr data-page-node-id="1bVAuhYuPgnPh0HUliHKl2"><td data-page-node-id="EmjYpOwDyAgy2YGp1P2MOI"><code data-page-node-id="SPuqXaplyzPxZMqfhqMyTY">subscribe.py</code></td><td data-page-node-id="PFAOTFbVqwpcT1FEsHFdHv">17.1 KB</td><td data-page-node-id="ezcVhaWeanvU6j6qmaBJAk"><b data-page-node-id="emYfb8eiu5fPG9CjBgXfWz">总编排</b>（当前运行中）：订阅 <code data-page-node-id="TfSTUe8CWs4GcsvBLDTkfu">subscribe_channel_5</code>，按字符串启停各功能脚本</td></tr>
+    <tr data-page-node-id="Xds2KHnPBLtTsK8JGdCKKg"><td data-page-node-id="GEcKATqoA56TwCEQAnAZoR"><code data-page-node-id="cr5OwW7dDfzCBnWOSAvnQS">gensui.py</code></td><td data-page-node-id="hpzhz7DOBPvd8DFFJU0xfD">12.6 KB</td><td data-page-node-id="dXaPhEjdQq7SBGBDgThUi1">UWB 跟随，明确写死 <code data-page-node-id="NukgI4uxRKpWpzSdUdHmwr">UWB_SERIAL_PORT='/dev/ttyUSB0'</code> @115200</td></tr>
+    <tr data-page-node-id="zLzC9FJn2vdLHcylE5KxH1"><td data-page-node-id="yivCOc2iUCMVf5er2R1Iul"><code data-page-node-id="e1Rzzret2D04zudfQlB2K2">wanjuqiang.py</code></td><td data-page-node-id="mSnUXEvQy2UZlyLmHwGrPf">12.7 KB</td><td data-page-node-id="UEdGRqErTrjQfhWpf2iQxu">玩具枪控制</td></tr>
+    <tr data-page-node-id="LCAe5BD6PGyqsx5HbtLGXF"><td data-page-node-id="PvLmRDnp7y5HAj5yUHfenX"><code data-page-node-id="uGVqGm2RDzEwRWhZYGsj9C">yuyin.py</code> / <code data-page-node-id="D0lgedEbdc6zaYLQsDJgIT">yuyin_simple.py</code></td><td data-page-node-id="Rp5rc7wHWa5YlIxt4oivGo">39 / 35 KB</td><td data-page-node-id="bA5VN03tQHKJAiNwUOU9A6">语音交互</td></tr>
+    <tr data-page-node-id="WFis0zzo7ro4SB8Xw1j1h3"><td data-page-node-id="0waaaAbvGG6xEMVVUsroZm"><code data-page-node-id="CR81U0Dk5i2FmwGQOI9TzY">vui.py</code></td><td data-page-node-id="B9zp9EZX2WFv2Q6KuIHXGB">27 KB</td><td data-page-node-id="TuAuEGDrTTElPddi0ug81H">语音 UI</td></tr>
+    <tr data-page-node-id="H4mxDdjTPCftG2w8KmiWpo"><td data-page-node-id="tkGetNEuUt8oxii3OHCxta"><code data-page-node-id="FzpbX8aEBTnx2pgk999rca">redis_config.json</code></td><td data-page-node-id="v51To1HqvfiFHiHStSBdhl">347 B</td><td data-page-node-id="mmTwVgYbLfZzHhGxthuhEy">host / port / <b data-page-node-id="FQBSsbJqPLove7wY0wR0js">machine_id=5</b> / 5 个频道名</td></tr>
+    <tr data-page-node-id="ixpnaCD3T8QBOetANXwAfX"><td data-page-node-id="2AyLXmOvG7MFZVNrUDOIkl"><code data-page-node-id="q057tEYvyYuNZxoV4VZwhv">subscribe.service</code></td><td data-page-node-id="FgLjwjlTiPUHvw7YYbLGQu">428 B</td><td data-page-node-id="tdOPBk5jW6uZsBeKx9IPDC">user systemd 单元，<code data-page-node-id="vrkue0AoIoUkg42RGsvIuQ">Restart=always</code>，开机自启</td></tr>
+    <tr data-page-node-id="CPYQfLsAvVF7BQ84atHxLe"><td data-page-node-id="DHoCpmo4GoRMG3CJb3ZS1G"><code data-page-node-id="0MkXvCozHWcRIGlYJSrvFI">zulin.zip</code></td><td data-page-node-id="N9tWEMKpPvEnVzM6uReEIh">92 MB</td><td data-page-node-id="MpEUXZALWBPs1AGiYgODNF">整套备份（含 <code data-page-node-id="yT5f2YiiLEyUo8JfJA4Rj7">tts_voice/</code> 语音素材）</td></tr>
+    <tr data-page-node-id="80SEdxjhgZ0LdNjhD4iGIF"><td data-page-node-id="X00gdQaDtfMU8hdESDEpTM"><code data-page-node-id="Cmw8t1EujaEIGJyF6Pmvcw">~/redis接收.py</code></td><td data-page-node-id="o0QvPJAf717syFK4NYckkw">1.4 KB</td><td data-page-node-id="wrEgn2Bcsc4Ax1AyCOEMZo">Redis 频道监听示例</td></tr>
+  </table>
+  <p class="muted" style="margin-bottom:0" data-page-node-id="baZSs4DRewf33nBG9nfsAQ">源码已只读下载到本机 <code data-page-node-id="u6T1zqZXrMBwZ7uq6zTlCl">vendor_src/</code> 供存档分析，远端文件未做任何修改。</p>
+</div>
+
+<h2 id="s6" data-page-node-id="gVgKTAGqcGtscjtydCNxbL"><span class="num" data-page-node-id="N57b32P5I1OJ5vFxVQ2oqB">6</span>真实协议与指令集（核心资产）</h2>
+<div class="card" data-page-node-id="c4AHXSbaxpmcwygYJGDQig">
+  <h3 data-page-node-id="4IWcyyfXNWnpNBJs3pgKq2">6.1 串口约定（来自 <code data-page-node-id="bnQNQsJbFs94OtezCzZI74">jixiebi.py:14-15, 87-104, 127-153</code>）</h3>
+  <pre data-page-node-id="5QcRYlf1elREo5fhrjsxrg"><code data-page-node-id="lkLhGBKoxT9DUvCcieDLmI">SERIAL_PORT = '/dev/ttyUSB1'
+BAUDRATE    = 115200
+ser = serial.Serial(port=SERIAL_PORT, baudrate=BAUDRATE, timeout=1, dsrdtr=None)
+ser.setRTS(False); ser.setDTR(False); time.sleep(2)
+ser.reset_input_buffer(); ser.reset_output_buffer()
+
+# 每条指令：一行 JSON + 换行，UTF-8 写入，随后读回响应
+cmd_str = json.dumps(command) + '\n'
+ser.write(cmd_str.encode('utf-8')); ser.flush()</code></pre>
+
+  <h3 data-page-node-id="KufpQfs1RrvH84NG10VmiI">6.2 指令集</h3>
+  <table data-page-node-id="RwQWUkz4pUJ3Z7iInMxKzi">
+    <tr data-page-node-id="mftfVFsBRdJwK5D2Fk2CrN"><th data-page-node-id="B3hHoIn8Xkf12DXPpierOX">T</th><th data-page-node-id="fm8N9kRPEzTeEl5MxyR7Od">含义</th><th data-page-node-id="13WDMJPWlVMD5IqHkJClov">参数</th><th data-page-node-id="yrSkdXR5Q0tzpHSotqBwGi">用途</th></tr>
+    <tr data-page-node-id="QHMaPR3VeiTuSKEWKlkUnm"><td data-page-node-id="l2a0z5QsniBmQzywEWoC4f"><code data-page-node-id="RapuvQNfIxbPFAYvgoAJKw">101</code></td><td data-page-node-id="eQH3CrLBswSKbzJ7qz8UYD">单关节控制 CMD_SINGLE_JOINT_CTRL</td><td data-page-node-id="wx45fCvD2C6zWRAFkZIKRB"><code data-page-node-id="5fYWcXRBwK2iNxNldc5pk2">joint</code>(1=底座), <code data-page-node-id="t8bfmoNEXhNfUQQfhlvgKy">rad</code>, <code data-page-node-id="CHfY8pchqyONhAWA8NKMo1">spd</code>, <code data-page-node-id="ENJIssPNj4jYjnvDZ26Bfp">acc</code></td><td data-page-node-id="Lj69ghldGm8ar2pcK4BMyN">底座旋转</td></tr>
+    <tr data-page-node-id="5LR85F3a34QCiWR7J1pccd"><td data-page-node-id="YEhTPVSylw6Hx6g2FQ158A"><b data-page-node-id="LluG6GsHuIBp3KWIHjB2zN"><code data-page-node-id="zONG0dNHKb48rWnpRHGfIN">1041</code></b></td><td data-page-node-id="r340aGf8GOH2bhHrg5P97z"><b data-page-node-id="mhSmkWE64VaWVlwQMC6yAb">XYZT 直角坐标直控</b></td><td data-page-node-id="ankPV9pSb5w3lDtNSkHDxq"><code data-page-node-id="NP5Nw7DipVyGC7BvsIe7PV">x, y, z</code>(mm), <code data-page-node-id="5cGFNOa2AijN49JKYFZF9e">t</code>(夹爪 rad)</td><td data-page-node-id="rzB33RDvWFYrjJ8I31W72q"><b data-page-node-id="plwpl62a7L7Kqla6gqECk6">主运动指令</b></td></tr>
+    <tr data-page-node-id="Ta1Sa7A6rajUMBpQiYldDR"><td data-page-node-id="W2CyVVTNMcAhDCv3DK7BTU"><code data-page-node-id="DF2Q1nDS5W8NyWx6qOJmKE">105</code></td><td data-page-node-id="eqvv2s3i1hRNFDRHElm4E9">请求当前位置</td><td data-page-node-id="zShUphKqBC4MBWArxHsP3d">无</td><td data-page-node-id="5zRhj6KhAhMJBE0ETrGoTI"><b data-page-node-id="oFacg75HZQfhqf7vFTt0wp">只读状态回读</b></td></tr>
+    <tr data-page-node-id="uctbncifIqUGlXRVlCBAdd"><td data-page-node-id="R0E0wJuqhYFAp8mXGBJguu"><code data-page-node-id="EUahX3dtyrPOvxV8iHoFjb">106</code></td><td data-page-node-id="zkp0BYpVCTM9FTKOkAMpeQ">末端夹爪 CMD_EOAT_HAND_CTRL</td><td data-page-node-id="Oa5B0aLWcZTkBxUuDuOpeW"><code data-page-node-id="tXnH8lPU4D3GCjBqftOnwC">cmd</code>(rad), <code data-page-node-id="Ak9zTBFDhuU4TJ9fteV5pj">spd</code>, <code data-page-node-id="wEK6rMg1nMK9eDNq8HbNiN">acc</code></td><td data-page-node-id="Syk6WiSHCqOf1F4silMzlv">抓取 / 释放</td></tr>
+  </table>
+
+  <h3 data-page-node-id="8oYGXCPmfjl7FI5o5EOSgZ">6.3 关键常量与安全值</h3>
+  <table data-page-node-id="jSlDWqUkhQCAi7LfEnBLEa">
+    <tr data-page-node-id="o7THdez1kOH9G0LregdXlA"><th data-page-node-id="pxNtO170XMsHPvU437rfXw">项</th><th data-page-node-id="V8KqyUNXQa8l1hGK97JYl8">值</th><th data-page-node-id="umqBBiADiDsB5X7wvQR1Z0">说明</th></tr>
+    <tr data-page-node-id="IBFcRtp2z1hQfRcgeW02bh"><td data-page-node-id="wnkpBeogDecVWMK7hlr90D">夹爪张开</td><td data-page-node-id="vxpncl5QLnUjcZQrdp3bVh"><code data-page-node-id="cZS1lqZH2fhlPAhQvHALxH">1.28 rad</code></td><td data-page-node-id="xhlYsd2atYBR7KkELSpLV0"><code data-page-node-id="9PQylHQ2kimgWFObv3SZnN">gripper_open_angle</code></td></tr>
+    <tr data-page-node-id="Ki8SeOVYihSYTQHDUFJWh0"><td data-page-node-id="JAf9DWKNYIYHdTiq3e159Y">夹爪闭合</td><td data-page-node-id="VvaousUFQtCkuQWM1JYxz0"><code data-page-node-id="L5NgcTfNeD6PCdFJ6W4NZD">3.48 rad</code></td><td data-page-node-id="zvD6i7YNPmGi1dBvFeuIAx"><code data-page-node-id="7anWBl0XFT4Ay4XRTdNkUO">gripper_close_angle</code></td></tr>
+    <tr data-page-node-id="kKDzBtN5FJH2SfzVbLBk8q"><td data-page-node-id="kbydoHvF6fCdWNdFMByHkD">步进 / 速度 / 加速度</td><td data-page-node-id="kxeByC77YfXEf9Gf2Fxm1o"><code data-page-node-id="aIPeVvdF0KvEjMafV9OKnA">0.2 rad</code> / <code data-page-node-id="c84merNViu40RpHVvpKSX4">200</code> / <code data-page-node-id="DKwIyn3VEv91n1T2uenfuk">5</code></td><td data-page-node-id="mHWkR9Y6AQSoAgolvTtx4W">厂商已设保守值，避免夹伤</td></tr>
+    <tr data-page-node-id="qYWdVqhT2HIQarVSd8EEui"><td data-page-node-id="hCR1ME6oLXwwN9AvVJ9QXG">回中位</td><td data-page-node-id="jVTNAotn2BuCkDdNQiMHVA"><code data-page-node-id="SgHNKMgwvS0egBK7caIBxp">x=50, y=0, z=50</code></td><td data-page-node-id="EsEGeml78tkNF3llFBbKlG"><code data-page-node-id="DTmVXRy9fcwqUHL9QSDyHv">J009</code></td></tr>
+    <tr data-page-node-id="pFiDrLHGyxCKYOmzQ82Tij"><td data-page-node-id="1spYzvOZI1ctVPbUQR6H61">上电初始位姿</td><td data-page-node-id="KweWcUmcA3qFxrmMGtCREX"><code data-page-node-id="OYWVurNhmrev5QEULmYVAc">x=94.9, y=-8.3, z=1.6, rot=4.07, gripper=3.48</code></td><td data-page-node-id="1j0XY6pk5ydXcYZYQ1arnr">程序中维护的镜像值，非硬件回读</td></tr>
+    <tr data-page-node-id="QHSopCxIziKAHyv9YAKTaG"><td data-page-node-id="GfbVPiKKHLNmZS6gYfF4MH">点动步长</td><td data-page-node-id="90qr2oklP2bw0XIX2L1r9X"><code data-page-node-id="uZDGzoVMSVeqtJ5zrwaHVW">50 mm</code> / <code data-page-node-id="iWoKhSb1pnhNbqi9lEOQgA">0.5 rad</code></td><td data-page-node-id="LJupF8NvbIAOFiCqf4jBYV">X/Y/Z 与旋转</td></tr>
+  </table>
+
+  <h3 data-page-node-id="U7dLcVvGKeLZjomCSArFbU">6.4 Redis 编排（<code data-page-node-id="MiaqVTmL37Nzkir73pwElE">machine_id=5</code>）</h3>
+  <p data-page-node-id="SAgQp7otlgeZbEWemQXfAo">外部向频道发布字符串，<code data-page-node-id="3U6HKRA7i83Px3IQfqboNo">subscribe.py</code> 负责启停脚本，<code data-page-node-id="8nTzUPotCOCFkozLePzEHp">jixiebi.py</code> 订阅 <code data-page-node-id="qt3GI95zpBrjCiHUBP3bEw">arm_channel_5</code> 执行动作：</p>
+  <table data-page-node-id="Bj2eWMaf4i9q8AEt9ClERG">
+    <tr data-page-node-id="5bUsHBIraYc7VpLwr2SQdi"><th data-page-node-id="9PjoAwQXZ92CnfOqiO54O0">指令</th><th data-page-node-id="4D2CRCojHvb6J7FGP6arx4">动作</th><th data-page-node-id="vzU9TJChjy8Cq9cgOmNLTY">指令</th><th data-page-node-id="PBcgP2Rxl8A1JmaAEzTviI">动作</th></tr>
+    <tr data-page-node-id="lOrJ69YA7ZceBeTVNkrjB0"><td data-page-node-id="1iWXUOvpv0SnzgQk4NOKdp"><code data-page-node-id="eyMPvi6lUdGKe9LFCZ9nma">J001/J002</code></td><td data-page-node-id="kIudGGCVG3YqsxwekpQfsU">X ±50mm</td><td data-page-node-id="NmmC1ztm5gSHxRb3FC3MeI"><code data-page-node-id="Er7HJBqo3XNiajfGjHyUzB">J007</code></td><td data-page-node-id="QHDeXlDrJHZNQa48WbVS6z">夹爪张开一步</td></tr>
+    <tr data-page-node-id="nb98HhkArellh4pr9GsMUZ"><td data-page-node-id="oQRMXjG4MD3NZ1KzXuKJBg"><code data-page-node-id="doOxvdL8IuRxkWWYYsDgNR">J003/J004</code></td><td data-page-node-id="iSHQr5dhKb2I4M6AYe52CU">Y ±50mm</td><td data-page-node-id="SB1k3MBBi0r51iGQxMOnz9"><code data-page-node-id="5aknCIM8HnDSRWNK7SaVPM">J008</code></td><td data-page-node-id="4MrcgE1vKR11w7cYVx0L2P">夹爪闭合一步</td></tr>
+    <tr data-page-node-id="rUDH0P5ihlSSXIzprfHrn9"><td data-page-node-id="SfFf1mQ8TLa2M48mCTcCS1"><code data-page-node-id="lOh6wXFqfLb6PEDCESeliu">J005/J006</code></td><td data-page-node-id="SULaOz2iQe7EAJuD8Pk2fv">Z ±50mm</td><td data-page-node-id="wEZ0kq1FSYW5kskIxxmL1L"><code data-page-node-id="BEGuhzsDP3TTWftlcH39X8">J009</code></td><td data-page-node-id="MFFmHpI6jXVBsaKByG8YXH">回中位</td></tr>
+    <tr data-page-node-id="m83XvJ39WfUmIbes20g9dI"><td data-page-node-id="zzCcTCsdiLdcQUFdexGKH4"><code data-page-node-id="VRmIr3CWFWN8OcqaLXGoI5">Jstart/Jstop</code></td><td data-page-node-id="i4YeV8yhLRTr0qQWjHg6kD">启停 <code data-page-node-id="ReobZxFh0dAzpXmsK1DuSf">jixiebi.py</code></td><td data-page-node-id="pLSM2fnZKC91YeuLN2oxL5"><code data-page-node-id="ZKwTWgKIMPAL5xyaJbuqTE">Gstart/Wstart/Ystart</code></td><td data-page-node-id="dfj627xkyvHDHUDUJ4G5rJ">跟随 / 玩具枪 / 语音</td></tr>
+  </table>
+  <div class="note" data-page-node-id="boX9Z9pTV2WKGZsXhUuYLA">
+    <b data-page-node-id="chAGFUNZbWvCT849Fz2MmV">可直接修的一处配置问题：</b><code data-page-node-id="A9oyPCx5wB7FBGWqgDxL9B">redis_config.json</code> 里 <code data-page-node-id="DENqLvQDB5GdmhsJO4DMqi">redis_host</code> 写的是
+    <code data-page-node-id="wp3yd50CEz5JRlgy7aC21a">g1-redis.local</code>（原宇树 G1 机器人上的 Redis 主机），在当前访客网络里无法解析，导致
+    <code data-page-node-id="tsPyr9DYB9pmLPS7Np5HVA">subscribe.py</code> 无限重连。而<b data-page-node-id="iyQ7Q1p0eWs9K3YoPO7AWd">本机已经跑着 <code data-page-node-id="fKxVFhIQBKWZgO2GgnIfl0">redis-server 0.0.0.0:6379</code></b>，
+    把 host 改为 <code data-page-node-id="LBaWDtuMZQ6N2JsQDG4WzD">127.0.0.1</code> 即可让整套编排恢复工作。此项属于改动，<b data-page-node-id="VlIHcDQRtfi3zS8NBdH1Tt">本轮未执行</b>。
+  </div>
+</div>
+
+<h2 id="s7" data-page-node-id="v2yHMPM4ueU6gej48VfbVH"><span class="num" data-page-node-id="ArkKSqdrYVupNsskhMQlEP">7</span>当前唯一硬阻塞：<code data-page-node-id="Gh3Vg5n4cMnHYxl96ipUKX">/dev/ttyUSB1</code> 不存在</h2>
+<div class="card" data-page-node-id="Bxq1T8QbZjQnW8YFMfGVtX">
+  <div class="danger" data-page-node-id="WnwJFJDd1WQhDHGo7dR2mW">
+    <b data-page-node-id="QLs5H8BQkG8eOF2A0s3Zpn">证据链：</b>内核 dmesg 全历史只枚举出 <b data-page-node-id="s7Ds4BVdKupeaa0vMGPQYx">1 个</b> USB 串口转换器（CH340 → <code data-page-node-id="8lQjzXSxgvJwEBkWYyKrtr">ttyUSB0</code>）；
+    <code data-page-node-id="25HNOFHV7jTWKDJ8ctOM35">/dev/serial/by-id</code> 也只有一条链接；厂商 <code data-page-node-id="nXgBlSeDJx7VnngLqQIWH4">jixiebi.py</code> 却明确要求 <code data-page-node-id="QEbXBaLldGrpDSEOND5Jgl">ttyUSB1</code>。
+    说明<b data-page-node-id="zyIzf1RyRLGbmDTKBoq56A">机械臂下位机控制器的 USB 线没插、没上电，或占用了别的设备名</b>。
+  </div>
+  <table data-page-node-id="f3fwEtaQCLv3ILS2aCb1sq">
+    <tr data-page-node-id="UaAbTXeZKsskV0F4lFSBzg"><th data-page-node-id="8omuOxXSLK1pGmgD0lxu2s">可能原因</th><th data-page-node-id="Vp5vpDX50tTsXOX0S0GFXn">核对方式（只读，不动硬件）</th></tr>
+    <tr data-page-node-id="MCCMtx8GBXXoIRQyGQi9FM"><td data-page-node-id="omowZq6uxWXiBAyNHqep5s">机械臂控制器 USB 未接 / 单独供电未开</td><td data-page-node-id="COdB6AuP7547E7UWdfRCHk">看控制器电源灯；接上后 <code data-page-node-id="5rBUZsDTUYJEy6JiYSaEmw">ls /dev/ttyUSB*</code> 应多出一个节点</td></tr>
+    <tr data-page-node-id="NTnRD9DIE6AyE3ktM5VQLK"><td data-page-node-id="NxbIB1qcfxwnXUmBEOVrqK">枚举顺序变化，机械臂其实占着 <code data-page-node-id="MudosTd9GeqvkG4FWgLi5s">ttyUSB0</code>，UWB 未接</td><td data-page-node-id="LVjZLcWZbVRzGI2BTWcSBL">向 <code data-page-node-id="ohBT3oQTo52fnpFmZIZcuS">ttyUSB0</code> 发一条 <code data-page-node-id="uCIN1XrwzFSvZrz7dt1YOB">{"T":105}</code> 查询，看是否返回 JSON</td></tr>
+    <tr data-page-node-id="Elvn6E80vn1Dv0D0AwJ5f7"><td data-page-node-id="6D2FEktkyh7EMU8hGbcAjk">原方案下机械臂挂在 G1 上经其它链路控制</td><td data-page-node-id="AtmcKRPJQqKRIiLCKnXJ3J">核对控制器与树莓派之间的实际接线</td></tr>
+  </table>
+  <p class="muted" style="margin-bottom:0" data-page-node-id="CMzvBlBUk5oy4xfjt6WH6u">
+    注意：<code data-page-node-id="DZHfnaegpccbzUFePXmZk7">ttyAMA10</code> 被 <code data-page-node-id="2Nzz2VmTD2HZ2bu4StP4lB">serial-getty</code> 当内核 console 占用，且 <code data-page-node-id="e5Lju8mKqqt7Gb3W6JtQ0c">config.txt</code> 里
+    <code data-page-node-id="UiEmQEYkjWEAVN17lMNYCX">enable_uart=1</code> + <code data-page-node-id="7olpvRvJJBGRkP9jL19FKC">dtoverlay=mhs35</code>（触摸屏），<b data-page-node-id="gGafO65fBsS7rEg37vfszq">不宜</b>把机械臂改接到这个口。</p>
+</div>
+
+<h2 id="s8" data-page-node-id="HNXJg5stRs7EbFFQDZjYHp"><span class="num" data-page-node-id="VMEXJSV0fRn8EogLZjb23i">8</span>修正后的两条技术路线</h2>
+<div class="grid" data-page-node-id="nvwwS4AAgjeNabWlOnvHu8">
+  <div class="card" data-page-node-id="SPmVh3DSvE0TD3jjNd8B6z">
+    <h3 style="margin-top:0" data-page-node-id="ELpQ6hmUx0Kv3tuJi8IbM3">路线 A · 复用厂商 Redis + jixiebi <span class="pill p-ok" data-page-node-id="oEr7DwTVbxdKVGMIE8Jp39">改动最小</span></h3>
+    <ul data-page-node-id="ZHOCrq4G8ONCDLxXeRRF25">
+      <li data-page-node-id="99dQ51KSpDARfSs2nBhjGu">把 <code data-page-node-id="WiS4xc5CCH58CVK982ZR0T">redis_config.json</code> 的 host 改 <code data-page-node-id="QDCXjUPkf1ZNMYGchxEnf0">127.0.0.1</code>（本机 Redis 已就绪）</li>
+      <li data-page-node-id="vZqNKhwQu2g4gIjU4aBlYO">GO2 控制台新增 <code data-page-node-id="jXHIZ1XW4BDHPWX0TIEv7d">/api/arm/*</code>，后端用 <code data-page-node-id="U9WMedQgZLMvaXtjFInIWb">redis-py</code> 向 <code data-page-node-id="0L6Brn5FMEALlMiNTw4ZRg">arm_channel_5</code> publish <code data-page-node-id="8rFzpthXMs6CSJIOb2t9OZ">J001~J009</code></li>
+      <li data-page-node-id="3qep1wpkiz4E1ObyKkhqzt">需要更细粒度时，扩展 <code data-page-node-id="5YjDAOYycufqRO43rd9O6g">handle_redis_command</code> 支持直接传 JSON 指令</li>
+    </ul>
+    <p class="muted" data-page-node-id="pfTB5Smc5lspByyMzuKEqS"><b data-page-node-id="kqDhf0rrvXObz8FIM6JG3h">优点</b>：几乎不写协议代码，动作语义厂商已验证。<br data-page-node-id="JMz9i94qIAmawZ3PZYZoAn">
+    <b data-page-node-id="ybtSHKTJgHn02Pkt5f8OG8">缺点</b>：状态回读弱（<code data-page-node-id="9MVHqYKHc2sOxnACAiJquC">T:105</code> 响应未结构化）、依赖 <code data-page-node-id="3Dt05w0BvI7bBFmAXyaYO2">subscribe.py</code> 编排、动作粒度受 J 指令限制。</p>
+  </div>
+  <div class="card" data-page-node-id="rwvxkjHc8mpZWzSFCAvoOp">
+    <h3 style="margin-top:0" data-page-node-id="wq6rVi7Q3KV6C7i4uu64mW">路线 B · 薄转发层 arm_bridge.py <span class="pill p-info" data-page-node-id="GDJfLR6GbLFh0C1Hcl4aVg">推荐</span></h3>
+    <ul data-page-node-id="Xj7Hx9fkOb5iaD4XSMvDOJ">
+      <li data-page-node-id="Gcx4YxFtF5r7Oyeiq6MZc2">树莓派上新增约 150 行的 HTTP 服务（8090），直接 open <code data-page-node-id="gGNzW4HTh2tCt4DCebnm91">/dev/ttyUSBx</code> @115200</li>
+      <li data-page-node-id="E17PZktmBd8LD6qqTVJBk1">REST 接口：<code data-page-node-id="xxHODzoAyJFOICBwk9wUCj">/api/state</code>(T:105)、<code data-page-node-id="r1CXcd4mq5vqYqfcbaPJbq">/api/move</code>(T:1041)、<code data-page-node-id="wh18eANneoRodV9cl1G1E3">/api/grip</code>(T:106)、<code data-page-node-id="YoUEjtYIDb6HCjuJuNqOtl">/api/home</code>、<code data-page-node-id="fy6ockBEUjpGRIWreL2exP">/api/estop</code></li>
+      <li data-page-node-id="PTZlLd6bu4qT11YIPfbcdF">GO2 控制台反向代理到 8090，前端加抓取面板</li>
+    </ul>
+    <p class="muted" data-page-node-id="mlJUaak8sIATwPeKF6te5m"><b data-page-node-id="UkNBNGRSqPFrZcZ1ivTgQK">优点</b>：状态可回读、急停与软限位可控、不依赖 Redis/DNS、与 GO2 控制台风格一致、手机只记一个地址。<br data-page-node-id="8Z1LFKD4moT4Po6mKJgVAC">
+    <b data-page-node-id="y8VMR72FJjH6i4pUefz0mw">缺点</b>：需新写一段代码（协议已明确，工作量小）。</p>
+  </div>
+</div>
+<div class="note" data-page-node-id="x88ewofPXJe4TLhVgC74GU">
+  两条路线都<b data-page-node-id="jAIHuM7gHDyRttEHGsWeRt">不再使用</b> v1 的 <code data-page-node-id="c1m3i5QNgEu9mnf0EK0Rpi">arm_bus.py</code>（SCS 二进制帧驱动）。
+  之前上传到树莓派 <code data-page-node-id="1qYajvttl4fj7Ewz9VztkG">~/go2_arm/</code> 的 5 个文件基于错误协议，已判定不适用；
+  它们放在新建目录、未覆盖任何厂商文件，<b data-page-node-id="N3brnccvyB9GKEH82l5D1Q">本轮未删除</b>，待你确认后再清理。
+</div>
+
+<h2 id="s9" data-page-node-id="E85jPjBSTdHO7j60B0eftp"><span class="num" data-page-node-id="VsI9vFK3XtEIzTdkjeJpFA">9</span>GO2 网页集成设计（你的原始诉求）</h2>
+<div class="card" data-page-node-id="VgIzgydd8jlG8ZmJKRdQYk">
+  <h3 style="margin-top:0" data-page-node-id="znPu3Xar4mPYMswGx6v4OV">9.1 代理与端口</h3>
+  <p data-page-node-id="n9yq0tzkDiLjStFDwzzLkB">浏览器 → PC <code data-page-node-id="YartA8NudyRwGckgc9lRbV">go2_console.py:8080</code>（WebRTC 控狗 + <code data-page-node-id="o8pOs6SRR7CKTcj3FDmv6p">/api/arm/*</code> 反向代理）→ 树莓派 <code data-page-node-id="EOX2i19KHGoYr0L9tTGLGA">192.168.20.192:8090</code> → 串口 → 下位机 → 舵机。
+  浏览器不直连树莓派，可绕开 CORS，手机也只需记一个地址。</p>
+
+  <h3 data-page-node-id="umCFSs5RoAjY7n8NpzIXvg">9.2 抓取控制面板</h3>
+  <p data-page-node-id="AnDlYzmdvAGR5mJ48QLkQG">在现有 GO2 控制台里新增一块面板：前进/后退（X）、左/右（Y）、升/降（Z）、底座旋转、回中位、夹爪张开/闭合、<b data-page-node-id="1ckSGBaw4FbUVxTEREeyi1">红色急停</b>；实时显示回读位置与夹爪状态。</p>
+
+  <h3 data-page-node-id="QC8B7VI7eTm8BdqS0TavUC">9.3 抓取时序状态机（含安全互锁）</h3>
+  <pre data-page-node-id="BJdoglH0O7DJMawA2cTo0v"><code data-page-node-id="WQNOmPpF6gMotcp8juDleX">GO2 停稳(StopMove) → 机械臂回中位 → 夹爪张开 → 前伸下降 → 夹爪闭合
+                   → 抬升收臂 → 解除互锁 → GO2 才允许再移动</code></pre>
+  <p data-page-node-id="GyTPlbA0YxMcUGs3kWSteH">机械臂动作期间<b data-page-node-id="RX9eNPo59d7pQc3jrR6HYM">禁止 GO2 移动</b>，直接复用控制台已有的 1 秒看门狗 / <code data-page-node-id="rhbzEatLBJZSbli82RPCR9">StopMove</code> / 失焦补发停止机制。
+  另加软件限位：X/Y/Z 限制在厂商初始值附近的安全盒内，夹爪 <code data-page-node-id="7jQEpIJA3z4WjUdK4T1EPm">cmd</code> 夹在 <code data-page-node-id="bUUAwAs66hSpq1Ks1hx3ul">1.28~3.48 rad</code>。</p>
+</div>
+
+<h2 id="s10" data-page-node-id="fWxkNOqkHIPFdMy4msBlWC"><span class="num" data-page-node-id="jrc0iugX0m8QPzo91Zl1Ad">10</span>分阶段实施与验收</h2>
+<div class="card" data-page-node-id="DsMpFElTBskUH8XfJqAhAf">
+  <table data-page-node-id="xPpJFtqCzXfgS35BmOqtNi">
+    <tr data-page-node-id="RMoPlW7qNpcingdsxwmYJl"><th data-page-node-id="ludRQqK18oyD5hYyS77n6F">阶段</th><th data-page-node-id="qLyKE4CNaG3Z5x3UVpCHPQ">内容</th><th data-page-node-id="DlsNd0byTwVYwHtv93HXmJ">验收标准</th><th data-page-node-id="CjRtLc2q8cdKzBOUFexFyv">状态</th></tr>
+    <tr data-page-node-id="69vZwdHGsxDW5e1AdyFKFB"><td data-page-node-id="LBA9pjdm7qdYWCjFCbUUZw">P0</td><td data-page-node-id="GeQWG5P6smtjUANduRrqnI">链路打通、凭据验证、现场只读检测</td><td data-page-node-id="jLbqk3hAhE0GXvh4tADHye">SSH 可登录、环境参数清楚、真实架构明确</td><td data-page-node-id="zMCIbOTEItdPPmCi6KkD3b"><span class="pill p-ok" data-page-node-id="Fh9EqDhTb3YGizBLwkxZbh">已完成</span></td></tr>
+    <tr data-page-node-id="GzksRGw3zq5nNbvbAlmhZp"><td data-page-node-id="2tEsAnnKamwTAOOw3HSz5X">P1</td><td data-page-node-id="l9K4cnsIcsImEFW6vaxJ4Y">确认机械臂控制器串口并验证 JSON 通</td><td data-page-node-id="xnmclul3cZEwOBjoAb8s1s"><code data-page-node-id="NEbpy9LvGJVY5i0xrwQJRd">ttyUSB1</code>（或实际口）出现；<code data-page-node-id="EQpABkjo2jEfMUSzFlHCq2">{"T":105}</code> 有 JSON 响应</td><td data-page-node-id="cOaSgdB3fG0eIVxuCel8mm"><span class="pill p-warn" data-page-node-id="rxWsj7kK2P4aL3DHU3wZpN">待你确认接线</span></td></tr>
+    <tr data-page-node-id="6kAfPpLhkaqkLFJ8CmWtfH"><td data-page-node-id="eCmAGizwmfzgCiT9I6dLEZ">P2</td><td data-page-node-id="GtwTtLYjHkfd0zLRXoIXFv">选定路线，写转发层 / 改 Redis 配置</td><td data-page-node-id="ck7y2hd1clwG9Fy7EJ1Lur">只读状态接口能回读，急停有效</td><td data-page-node-id="m1eWH56FZEYUHfaknAoQgi"><span class="pill p-bad" data-page-node-id="ZVINM1eMCVUFOuqUGPq8Rg">未开始</span></td></tr>
+    <tr data-page-node-id="2TaDKwcOAQ5CKg5fBMgZ4A"><td data-page-node-id="wTj8itT0Bd8UgfCBtER3k3">P3</td><td data-page-node-id="GDuGFAHfBWXbkgS874npfO">GO2 网页加抓取面板并联调</td><td data-page-node-id="4CcBunftR0qfVsGqYrCIQ0">浏览器能控抓取、互锁生效、断网自动停</td><td data-page-node-id="fgsSmcsxfRjDjtl1cHX2ps"><span class="pill p-bad" data-page-node-id="OiIZ1t78bzgUGDCh1xiLnd">未开始</span></td></tr>
+    <tr data-page-node-id="fJzqto0DaA5rErU0r3GMmk"><td data-page-node-id="YpvMixH9enVRHpszPqfA1T">P4</td><td data-page-node-id="q0drKEZDZD0Ia3bqUXc5WC">小幅度点动 → 空载抓取 → 带载抓取</td><td data-page-node-id="Ypb4pbop7w6YRFDcCtkTTE">每次动作前确认周围无人无障碍、机身不倾倒</td><td data-page-node-id="hGeX6MKXDTR0oekSx5vcFG"><span class="pill p-bad" data-page-node-id="yPYcEYmvfMTnNfghnGhuWE">未开始</span></td></tr>
+  </table>
+  <p class="muted" style="margin-bottom:0" data-page-node-id="wDxjX7GolANFAg7M11jBD1">P2 起才动代码，且需你明确说「开始」；此前所有项目代码保持冻结。</p>
+</div>
+
+<h2 id="s11" data-page-node-id="1yOLixH9zIfxEpffrzyiSC"><span class="num" data-page-node-id="OI6WU0qYi8WQa7asUDsJqf">11</span>本轮安全边界（精确说明）</h2>
+<div class="card" data-page-node-id="zxLFx2nB6036vQx5lqDxAU">
+  <p style="margin-top:0" data-page-node-id="wybAk1PSgUUReAAbns8XOC"><b data-page-node-id="fHDmYxokKX8Rfn5NXfGbGA">没有做的：</b></p>
+  <ul data-page-node-id="fZZ2QDEsCvn6EPLN4tHP7D">
+    <li data-page-node-id="HOtnUgQtKiMKwngn1gLkQn">没有下发任何<b data-page-node-id="Ii3IzJ3YMztSu03XyGC8V1">运动指令</b>（无 <code data-page-node-id="1KefZugeHUCv1JAtTe4xiv">T:1041</code>/<code data-page-node-id="e6ravAqpYafz5HznqaBFSm">T:106</code>）、没有上扭矩、没有点动、没有回中位</li>
+    <li data-page-node-id="qKDFJ4sU25W5nQkqhs4A25">没有启动/停止任何服务，没有修改 <code data-page-node-id="eEZQTuAt3bmBqC6PXO45t2">redis_config.json</code> 或任何厂商程序</li>
+    <li data-page-node-id="Cy6qpZWLJb0sSGNlJ2HpkU">没有改动 IP、路由、防火墙、网卡、<code data-page-node-id="1QHPgx2gDsmoPgdc4y8Qwr">config.txt</code>、systemd 单元</li>
+    <li data-page-node-id="oA6fhXGGWMj6mQpWrwzTiE">没有删除 <code data-page-node-id="wqxILyXr8Y2BDv4w9ds15i">~/go2_arm/</code> 的文件，没有覆盖 <code data-page-node-id="trJ06HnG1QlKhPdSZQIqxG">~/zulin/</code> 里的任何文件</li>
+    <li data-page-node-id="lgY8l6JRToxTGJjEdPiw2J">没有断开或插拔任何外设、没有动供电</li>
+  </ul>
+  <p data-page-node-id="1unNB24tlMfI3dYX8NB6IX"><b data-page-node-id="2s0hwQ2Q8vGls6cydgVHL4">做了的（如实列出）：</b></p>
+  <ul data-page-node-id="sMUgmmeIRMvbuxPcElrCAW">
+    <li data-page-node-id="I4hOEyY4shK8TuP9qV17Si">SSH 登录与只读命令采集（<code data-page-node-id="YtnrZ51ncLAD7yBlAJoooj">ps / systemctl / dmesg / udevadm / stty / vcgencmd / cat / grep / unzip -l</code>）</li>
+    <li data-page-node-id="gcpjRlrF0uOeCIJrns98Es">新建目录 <code data-page-node-id="axmYAswXWlzn2JaJvMS0gr">~/go2_arm/</code> 并上传 5 个基于 v1 假设的文件（现已判定不适用）</li>
+    <li data-page-node-id="8xyZB40pKo8kffbKtulVhi">运行了一次只读体检 <code data-page-node-id="BWsiKVV5ELFySfXfCdgdxP">arm_probe.py</code>（<b data-page-node-id="0rm8vAUs7XfpqV3SpX1LCh">不带 <code data-page-node-id="tOI5gROq3zyZ1G5E5fGKue">--jog</code></b>）：向 <code data-page-node-id="pijTo9Fp0VQ9Zi2sxZTQXQ">ttyUSB0</code>、<code data-page-node-id="7u9GxAzMtbuuVWNu4nF4IB">ttyAMA10</code> 发送过 SCS <b data-page-node-id="yX4iLFCHFMLk9kneSLakdv">PING 查询帧</b>。PING 只查询、不触发运动；且这两个口本就不是机械臂，故舵机全程未收到任何指令</li>
+    <li data-page-node-id="Ao5ezLPDVzHsijRsired8Q">被动监听串口 2 秒（只读取，未写入）</li>
+    <li data-page-node-id="tIhgvDiZHkEHQ9dKMYbp5x">把厂商源码只读下载到本机 <code data-page-node-id="6zLurXUxcKR8lckx61Gjgn">vendor_src/</code> 存档</li>
+  </ul>
+  <div class="danger" style="margin-bottom:0" data-page-node-id="HReoEO92bcbZBbf1MmGxWw">
+    结论：<b data-page-node-id="LfH6LuxMDJbyGlhmOUK3xZ">机械臂全程没有任何动作，也没有收到任何来自下位机的运动命令。</b>
+    体检发出的 PING 是发给 UWB 口与系统控制台的查询帧，与舵机无关。
+  </div>
+</div>
+
+<h2 id="s12" data-page-node-id="5yFr33i4KHyBtHnSnKMyg9"><span class="num" data-page-node-id="lXm8bCDBowcWK0EyBJBJ9N">12</span>下一步需要你确认</h2>
+<div class="card" data-page-node-id="epqhXCHB0PZRKrZVHEJ5nY">
+  <ol data-page-node-id="1b2V92vVXYdLAlgVXSrQhg">
+    <li data-page-node-id="HaDxGliqGR6ddqB5ki8rwR"><b data-page-node-id="DEZqdWFEdsQSmBGkwANlGn">机械臂接线（阻塞项）</b>：确认机械臂下位机控制器的 USB 线已接到树莓派、且控制器已上电。
+      接好后告诉我，我会做一次<b data-page-node-id="4tmw3rejVpsN416S0K8IVd">纯只读</b>的 <code data-page-node-id="OAuLpN0iwR0cgnbJxGOLuN">{"T":105}</code> 查询来确认 JSON 链路通不通。</li>
+    <li data-page-node-id="AkhDRMzy2zkZEWs89lLrdz"><b data-page-node-id="HbICDSXAUrdYgmmcvs3OB4">选路线</b>：A（复用厂商 Redis，改动最小）还是 B（薄 HTTP 转发层，推荐）。</li>
+    <li data-page-node-id="HWWCN9wRbGZkFQ0PMhXTfr"><b data-page-node-id="bxwPkd0SO8wTMxvzEYgcHD">是否开始</b>：明确说「开始」后，我才动代码、改配置、加 GO2 网页面板。</li>
+    <li data-page-node-id="9nexKkcNrSzE9IbXRXJLLk"><b data-page-node-id="o2F55uYYBFnitFdjwbrtlF">旧文件处置</b>：<code data-page-node-id="bJiNyixue7LKohZgiWUAqx">~/go2_arm/</code> 里 5 个不适用文件是否清理，由你决定。</li>
+  </ol>
+  <p class="muted" style="margin-bottom:0" data-page-node-id="BaDo3hi0NlbmbdeqsEEOw5">在此之前，所有项目代码保持冻结，机械臂不会收到任何指令。</p>
+</div>
+
+<footer data-page-node-id="EqMsNjXR1FWVD7NFSjnnDP">GO2 抓取控制 · 现场检测与修正方案 v2 · 生成于 2026-11-19 · 全部结论来自树莓派只读实测</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,16 @@
+' GO2 控制台 - 开机后台静默启动器
+' 作用：开机后无黑窗口地在后台运行控制台网页服务(8080)。
+' 狗未开机/未连 WiFi 时程序照样启动，连上狗热点 15729 后会自动连接。
+' 用户无需双击任何文件，直接浏览器打开 http://127.0.0.1:8080 即可。
+Option Explicit
+Dim ws, proj, pyw, script, cmd
+proj = "C:\Users\99131\WorkBuddy\2026-11-18-10-26-34"
+pyw = proj & "\.venv\Scripts\pythonw.exe"
+script = proj & "\go2_console.py"
+
+Set ws = CreateObject("WScript.Shell")
+ws.CurrentDirectory = proj
+' 窗口样式 0 = 隐藏；--no-browser 避免每次开机弹浏览器
+cmd = """" & pyw & """ """ & script & """ --no-browser --ip 192.168.12.1"
+ws.Run cmd, 0, False
+Set ws = Nothing

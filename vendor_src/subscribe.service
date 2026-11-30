@@ -1,0 +1,18 @@
+[Unit]
+Description=Subscribe Python Application (User Service)
+After=network.target sound.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/unitree/zulin
+ExecStart=/usr/bin/python3 /home/unitree/zulin/subscribe.py
+Restart=always
+RestartSec=3
+Environment="PYTHONUNBUFFERED=1"
+Environment="XDG_RUNTIME_DIR=/run/user/1000"
+Environment="DISPLAY=:0"
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,14 @@
+{
+  "redis_host": "g1-redis.local",
+  "redis_port": 6379,
+  "redis_db": 0,
+  "redis_password": "",
+  "machine_id": "5",
+  "channels": {
+    "subscribe_channel": "subscribe_channel",
+    "gun_channel": "gun_channel",
+    "arm_channel": "arm_channel",
+    "follow_channel": "follow_channel",
+    "voice_channel": "voice_channel"
+  }
+}

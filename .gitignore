@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# 虚拟环境
+.venv/
+.venv312/
+venv/
+env/
+
+# 运行时日志与临时文件
+*.log
+_proc*.txt
+_check.js
+console.log
+
+# IDE / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 本地状态（形态/序列持久化由浏览器 localStorage 管理，不入库）
+*.local.json
+
+# 保留 .bak 备份文件（用户选择完整项目，故意不忽略）

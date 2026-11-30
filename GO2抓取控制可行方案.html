@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="1JzCJLNAuwzU62CBFcNCBE">
+<head data-page-node-id="tYIncSiwagMeD5O3R2mL2D">
+<meta charset="utf-8" data-page-node-id="VDK09zKuRwnLfRlYAFFAa4">
+<meta name="viewport" content="width=device-width,initial-scale=1" data-page-node-id="rdsFYAvJ3F0yqEPgUVrXfR">
+<title>GO2 网页集成机械臂抓取控制 · 可行方案</title>
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#fff; --line:#e3e8ef; --txt:#1f2a37; --muted:#66748a;
+    --accent:#2563eb; --accent-soft:#eff4ff; --ok:#15803d; --ok-soft:#eaf7ef;
+    --warn:#b45309; --warn-soft:#fef6e7; --bad:#b91c1c; --bad-soft:#fdeeee;
+    --ink:#0f172a; --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font:15px/1.68 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:34px 22px 70px}
+  header{margin-bottom:26px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+  h1{font-size:26px;margin:0 0 8px;font-weight:680;letter-spacing:-.3px;color:var(--ink)}
+  .sub{color:var(--muted);font-size:13.5px}
+  h2{font-size:19px;margin:38px 0 14px;font-weight:660;color:var(--ink);
+     display:flex;align-items:center;gap:10px}
+  h2 .num{display:inline-flex;align-items:center;justify-content:center;
+          width:26px;height:26px;border-radius:8px;background:var(--accent);
+          color:#fff;font-size:13px;font-weight:600;flex:none}
+  h3{font-size:15.5px;margin:24px 0 10px;font-weight:640;color:var(--ink)}
+  p{margin:9px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+        padding:20px 22px;margin:14px 0}
+  .lead{background:linear-gradient(180deg,#fbfcff,#f7f9ff);border:1px solid #d9e3f8;
+        border-radius:14px;padding:18px 22px;margin:18px 0}
+  .lead strong{color:var(--ink)}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.6px}
+  th{background:#f7f9fc;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);
+     font-weight:620;color:#42506b;white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid #eef1f6;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  code{font-family:var(--mono);background:#f1f4f9;padding:1.5px 6px;border-radius:5px;
+       font-size:12.8px;color:#334155}
+  pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:10px;overflow-x:auto;
+      font-family:var(--mono);font-size:12.8px;line-height:1.6;margin:12px 0}
+  pre .c{color:#7c8ba1}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;
+        font-weight:600;white-space:nowrap}
+  .p-ok{background:var(--ok-soft);color:var(--ok)}
+  .p-bad{background:var(--bad-soft);color:var(--bad)}
+  .p-warn{background:var(--warn-soft);color:var(--warn)}
+  .p-info{background:var(--accent-soft);color:var(--accent)}
+  ul,ol{margin:10px 0;padding-left:22px}
+  li{margin:6px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  .kv{font-size:13.4px}
+  .kv b{color:#42506b;font-weight:620}
+  .note{border-left:3px solid var(--accent);background:var(--accent-soft);
+        padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;font-size:13.8px}
+  .danger{border-left-color:var(--bad);background:var(--bad-soft)}
+  .warnbox{border-left-color:var(--warn);background:var(--warn-soft)}
+  .step{display:flex;gap:14px;margin:16px 0}
+  .step .no{flex:none;width:30px;height:30px;border-radius:9px;background:#eef2fb;
+            color:var(--accent);font-weight:700;display:flex;align-items:center;
+            justify-content:center;font-size:13.5px}
+  .step .body{flex:1}
+  .step .body h4{margin:0 0 4px;font-size:14.6px;font-weight:640;color:var(--ink)}
+  .step .body p{margin:3px 0;font-size:13.8px;color:#42506b}
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:12.5px}
+  svg{max-width:100%;height:auto;display:block;margin:6px auto}
+</style>
+</head>
+<body data-page-node-id="a4r3PDbZIUFFrE4wtuEDJi">
+<div class="wrap" data-page-node-id="jZnozBHBzqSQo2QFofdvwE">
+
+<header data-page-node-id="otrAclbyMYYzidVx5VC9q6">
+  <h1 data-page-node-id="8SDlDxGOqm5s8uQ2D1GlMx">GO2 网页控制台集成机械臂抓取控制</h1>
+  <div class="sub" data-page-node-id="995AHHzjiTsCjqCx0ZFI9h">现场检测结论 + 可行方案 &nbsp;·&nbsp; 2026-11-19 &nbsp;·&nbsp; 检测范围：仅网络只读探测，未触碰任何舵机/串口</div>
+  <div class="sub" style="margin-top:6px;color:#15803d;font-weight:600">更新：路线 A 已实测通过 — 树莓派 WiFi 地址 192.168.20.192（用户消息笔误为 192.128.20.192）</div>
+
+<div style="background:#FCEBEB;border:2px solid #E24B4A;border-radius:10px;padding:14px 18px;margin:14px 0;color:#791F1F;font-size:15px;font-weight:600">&#9888; 本方案已作废（v1）：现场实测证明「树莓派直连 ST3215 / SCS 二进制协议」的技术前提不成立。请以新文档《GO2抓取控制_现场检测与修正方案_v2.html》为准。</div>
+</header>
+
+<div class="lead" data-page-node-id="l9nVEnVlA5PzWoFvSO06fN">
+  <strong data-page-node-id="ECOBDNpJIfKlS9HtmD74sP">一句话结论：</strong>树莓派一直在线，网线也是通的——它之所以「扫不到」，是因为<strong data-page-node-id="zCadyuCTnY7hC3As3ahKVA">树莓派那块有线网卡没有 IPv4 地址，只有 IPv6 链路本地地址</strong>。所有 IPv4 扫描（ping 508 个地址、ARP、mDNS）都注定找不到它。旧机械臂程序确实已丢失（树莓派上除 SSH 外没有任何 Web 服务在跑）。<br data-page-node-id="CnTOd4PDfF8TEfP7AytYYK"><br data-page-node-id="dakgr9NMZ1pJdAV3wlyMtX">
+  <strong data-page-node-id="16ure3fT7b5VTW1FPVmvfR">方案主线：</strong>树莓派已连「访客」WiFi 并拿到 IPv4（阶段 0 已完成） → 用体检脚本摸清 6 个舵机 → 起机械臂服务 → 在 GO2 网页里加一个「机械臂」面板（由 PC 端做反向代理，浏览器不直连树莓派）。
+</div>
+
+<h2 data-page-node-id="jNdjc3BqAxCvF3TnGsinDd"><span class="num" data-page-node-id="vIL46SCf2Cq85TDFLYuUZi">1</span>检测结果</h2>
+
+<h3 data-page-node-id="aq51c54b1EGgkQTZmNN9pI">1.1 实际网络拓扑</h3>
+<svg viewBox="0 0 680 250" xmlns="http://www.w3.org/2000/svg" data-page-node-id="XNmUGLJfR8JAG6O1DR9fDp">
+  <defs data-page-node-id="Gkcye4zV9LAqs2qXTf4bHK">
+    <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" data-page-node-id="i3TB9lF9ocIY9mjqXHFHTI">
+      <path d="M0,0 L0,6 L7,3 z" fill="#2563eb" data-page-node-id="lXqv4KMDUxE1wCyvm8Mvwf"/>
+    </marker>
+  </defs>
+
+  <!-- 树莓派 -->
+  <rect x="24" y="46" width="180" height="86" rx="11" fill="#eef4ff" stroke="#93b4f7" stroke-width="1.4" data-page-node-id="DK1lQ159FDVb2XLY3CnoXW"/>
+  <text x="114" y="70" font-size="13" font-weight="700" fill="#1e3a8a" text-anchor="middle" data-page-node-id="8fDK5tnUL6hPSF0YGFKrs5">树莓派 4B（底座内）</text>
+  <text x="114" y="89" font-size="11" fill="#334155" text-anchor="middle" data-page-node-id="w3tJCtsjuqm6i9lqaTcQeC">Raspberry Pi OS / Debian 12</text>
+  <text x="114" y="106" font-size="11" fill="#334155" text-anchor="middle" data-page-node-id="LXGMB78x1EbeAcjk3UsWSR">MAC 2C:CF:67:93:FE:5F ✓树莓派</text>
+  <text x="114" y="122" font-size="11" fill="#b91c1c" text-anchor="middle" data-page-node-id="uAhGdvf21G0cIecwuphaQr">IPv4：无 ← 根因</text>
+
+  <!-- 网线 -->
+  <line x1="206" y1="89" x2="326" y2="89" stroke="#2563eb" stroke-width="2.2" marker-end="url(#ar)" data-page-node-id="I4TTDoVmTrFGQ1YBhjO2Oa"/>
+  <rect x="222" y="60" width="88" height="20" rx="6" fill="#dcfce7" stroke="#86efac" data-page-node-id="JUk9AnlxQfjYtfXBgHSl52"/>
+  <text x="266" y="74" font-size="10.5" font-weight="600" fill="#15803d" text-anchor="middle" data-page-node-id="QllZFkWYGcHyoH6mXw5DCg">1 Gbps 已通</text>
+  <text x="266" y="104" font-size="10" fill="#66748a" text-anchor="middle" data-page-node-id="VMu5rLG2CDxOtExFsL4mtt">USB 3.2 转千兆</text>
+
+  <!-- PC -->
+  <rect x="328" y="34" width="180" height="112" rx="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" data-page-node-id="Tnazo5dCmQWxL00YZ22KN9"/>
+  <text x="418" y="58" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle" data-page-node-id="1kBV4zjfOstSVJCZkLQUcq">这台电脑</text>
+  <text x="418" y="78" font-size="11" fill="#334155" text-anchor="middle" data-page-node-id="OhrEln2CAvEfS3V4VemN0N">以太网 192.168.168.100</text>
+  <text x="418" y="95" font-size="11" fill="#334155" text-anchor="middle" data-page-node-id="RE5DXEIL5pO9CuOuxCYHNh">以太网 192.168.123.100</text>
+  <text x="418" y="112" font-size="11" fill="#334155" text-anchor="middle" data-page-node-id="oeocoufTLrFq4OM8KGhEYg">WLAN 192.168.20.179</text>
+  <text x="418" y="132" font-size="10.5" fill="#15803d" text-anchor="middle" data-page-node-id="AD4GBQqJUOaBOe5VvcxR9k">8080 控制台 / 可作代理</text>
+
+  <!-- WiFi -->
+  <line x1="510" y1="76" x2="596" y2="46" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 3" data-page-node-id="jp7smp19WaOWISpFdHWKev"/>
+  <text x="600" y="40" font-size="10.5" fill="#66748a" data-page-node-id="oUaUCjEMWxoskVzurpAd7v">WiFi「访客」</text>
+  <rect x="520" y="96" width="136" height="52" rx="10" fill="#fff" stroke="#e3e8ef" data-page-node-id="484D2t50QFNn2OVPWyyAlG"/>
+  <text x="588" y="117" font-size="11" font-weight="600" fill="#334155" text-anchor="middle" data-page-node-id="j5PX9eQ0PRedEtgaTO0Jlz">手机 / 其他设备</text>
+  <text x="588" y="134" font-size="10.5" fill="#66748a" text-anchor="middle" data-page-node-id="gqpG4u3N3SbskjZin5xsrv">192.168.20.x</text>
+
+  <!-- 下行说明 -->
+  <rect x="24" y="164" width="632" height="62" rx="10" fill="#fffbeb" stroke="#fcd34d" data-page-node-id="vvGwtdP1hZwEcDjsnJ3bdz"/>
+  <text x="42" y="186" font-size="12" font-weight="700" fill="#92400e" data-page-node-id="vkJofuu0A31tQVD8n7wF3c">关键判据</text>
+  <text x="42" y="205" font-size="11.5" fill="#78350f" data-page-node-id="n2wUJdrI33zRS5WvANfx1e">IPv6 邻居表出现 fe80::e0a6:ea89:7c84:b281（Reachable）→ 对端协议栈活着；SSH 22 开放、其余端口全关 → 旧程序确实没留下。</text>
+  <text x="42" y="220" font-size="11.5" fill="#78350f" data-page-node-id="vIceCR9wEgeM0RLB8dG6LD">同一条链路上 IPv4 ARP 全为 Incomplete → 对端没有 192.168.x.x 地址，不是防火墙也不是配置冲突。</text>
+</svg>
+
+<h3 data-page-node-id="0WltarYjy3NVYgyVQGuKwi">1.2 逐项检测明细</h3>
+<table data-page-node-id="8EJsB56WmeM1j2bITktNRp">
+  <tr data-page-node-id="pd0jLlv93Uripke59bcagH"><th data-page-node-id="jLxpqaC44Bi2LFLLiURKwn">检测项</th><th data-page-node-id="BvfsvvCL6FDmJseM90ZE9g">结果</th><th data-page-node-id="aRnGLqgirCwMg5oWn9OXTA">判定</th></tr>
+  <tr data-page-node-id="YowATjI48QVRU2VzEiybBZ"><td data-page-node-id="30uTkGN2IoRWEVdiCL4xEd">电脑 WiFi</td><td data-page-node-id="CHnGepFGsgrBJ9jiq7V5jz">已连「访客」，<code data-page-node-id="xpIrLXkPyc8GVnBQtyqSi8">192.168.20.179/24</code>，网关 <code data-page-node-id="uPEsmVwvwmGzKZ7fP4sBGh">.254</code>，信号 89%</td><td data-page-node-id="f2uyirnapJZvXKiQKlo5YL"><span class="pill p-ok" data-page-node-id="VLShac3UlIHqx4bO6I0WSr">正常</span></td></tr>
+  <tr data-page-node-id="GOLIpOXvtPyzDRvSRCIHB3"><td data-page-node-id="fPhWRzR2zrzejfev4YEabx">电脑以太网</td><td data-page-node-id="AJHr93cb5Ef5StvbRDJGPr"><code data-page-node-id="zEUjzgJhyfXbNjTbEwxcL9">Motorcomm YT6801</code>，Up / Connected / <strong data-page-node-id="R58ejYl1kc3scCWkEurU8J">1 Gbps</strong>，静态 <code data-page-node-id="RMCTd3hgGOWS9sZwf7NFSx">192.168.168.100</code>、<code data-page-node-id="w1AnxF1eziumP46CAzDGew">192.168.123.100</code></td><td data-page-node-id="GIHZymAd7ExWmwWcdz0T5W"><span class="pill p-ok" data-page-node-id="3CWToFQWIlZIgzizt7UNOA">链路已通</span></td></tr>
+  <tr data-page-node-id="TcA9cSGEoCzVz2ndRwiH08"><td data-page-node-id="5GCZx4jrEYm9pygDRX7Nde">对端设备</td><td data-page-node-id="t3FJHfsGAAgTw5C8ySfhHt">MAC <code data-page-node-id="4Q4xjcX1nXLbJWRAAnfFm6">2C:CF:67:93:FE:5F</code>，OUI <code data-page-node-id="kpj0NL9J0Q9wpqHFAnqDpB">2C:CF:67</code> = Raspberry Pi Foundation</td><td data-page-node-id="e6q57vowyBxBGJtQNgrtso"><span class="pill p-ok" data-page-node-id="q0F7HpaLMVNk1T7GFwVECI">确认是树莓派</span></td></tr>
+  <tr data-page-node-id="t9GjT0nF6ccs9WrjA41Tj9"><td data-page-node-id="kNnNivxOJaylq2QvgN29vm">IPv6 链路本地</td><td data-page-node-id="OyTWgL6uczOLLGVNxO8YP7"><code data-page-node-id="qfPHyyjbob83AcT5toQJzJ">fe80::e0a6:ea89:7c84:b281</code>，ping6 <strong data-page-node-id="DvD9PAas0MbAeNRSqKYzyr">4/4 通，&lt;1ms</strong></td><td data-page-node-id="9YG9hIIGFZibNMdjpH8afy"><span class="pill p-ok" data-page-node-id="enA2ErV1GoL4w9OshRBaA3">可通信</span></td></tr>
+  <tr data-page-node-id="t9I0mcWf4oUpwOAKQdXjC6"><td data-page-node-id="pqjtK8pzH562qWSiBLDTwB">IPv4 地址</td><td data-page-node-id="oinCJWUBjjA9iT5ftKUeA2">两个网段 508 个地址全为 <code data-page-node-id="3K6hqcAn3oHFcfJNdaRBC5">Incomplete</code>，无任何 ARP 应答</td><td data-page-node-id="N3fX8VwxrvrecyoBlEFtE4"><span class="pill p-bad" data-page-node-id="3TK4zdEbuFd5YshCMTfJOp">树莓派无 IPv4</span></td></tr>
+  <tr data-page-node-id="6mKcaPTZyhVrbADDjCzecn"><td data-page-node-id="9UgE9zFVCz1ozE2upxBEFD">SSH</td><td data-page-node-id="949AlAgKoBwzZwnCIJTchx">22 端口开放；指纹 <code data-page-node-id="EkTwmmF1SxlZa7UxzWOUiX">OpenSSH_9.2p1 Debian-2+deb12u3</code>（Debian 12 Bookworm）</td><td data-page-node-id="gYBE6HF74YDsLOSUY6aVKf"><span class="pill p-ok" data-page-node-id="5LwA4IUGwvwZNs77Y7f7HZ">系统在跑</span></td></tr>
+  <tr data-page-node-id="DsWMt4l3gHSPl07wJWKwXc"><td data-page-node-id="n4eQnHVl170gHJA3dy40MG">Web 服务</td><td data-page-node-id="FfAsKjiAyWKHllAfafnOBS">80 / 443 / 5000 / 8080 / 8081 / 8888 全部关闭</td><td data-page-node-id="M2dptKdwWMP8d3aJrFnfyi"><span class="pill p-warn" data-page-node-id="Us9pbR0jzTXSLITovi8frv">旧程序已丢失</span></td></tr>
+  <tr data-page-node-id="uBiWAXkYyxDZ4X9IYHA7PF"><td data-page-node-id="kafU7t2lkzaqnNIsQTfeUF">WiFi 网段设备</td><td data-page-node-id="BYsen1LeJIo0B3r5MFcleU">25 台在线；仅 <code data-page-node-id="ueSH3Gl9Uo8JSpBqaPiZtB">.156</code>（Ubuntu SSH）与网关 <code data-page-node-id="dQ8qmhYWymr0OtHMm35aWz">.254</code> 有服务；无树莓派 MAC</td><td data-page-node-id="5ZWZnrsCnoMtZnPtyELrC7"><span class="pill p-bad" data-page-node-id="0aZapEt99usCDidILx277u">树莓派未连 WiFi</span></td></tr>
+  <tr data-page-node-id="QYG64QwHowj2NYiJZKVZek"><td data-page-node-id="1Zi7ZDjxfp160nhIFx9FKU">本机 8081</td><td data-page-node-id="47Rvnj7wH7y585Ge2EOZRm">被系统进程 <code data-page-node-id="7IxNT9LhoAfWKSzgXMX1LG">LocalServer</code> 占用（仅 <code data-page-node-id="FhTRcQp7Hs1uOJsRuIf2x0">::1</code>）</td><td data-page-node-id="0S5c0bvq6yKcdPrYpfXJH7"><span class="pill p-warn" data-page-node-id="TDUavwKgGRR8JlZ1eE2O4m">机械臂服务需换端口</span></td></tr>
+  <tr data-page-node-id="XkqdCN1saANEkDDgUHRcnl"><td data-page-node-id="6XcoTykxMNXsAiAyCmLOpP">本机 8080</td><td data-page-node-id="BkOyi7xgOiD1q2w4ZeoXMs">无监听，无 python 进程 → GO2 控制台当前未运行</td><td data-page-node-id="3hPmrykR7WtbsKVXGnIIfe"><span class="pill p-info" data-page-node-id="vSALOo37GdcTNT9JE8CTRz">待启动</span></td></tr>
+
+  <tr><td>路线 A 实测</td><td><code>192.168.20.192</code> · MAC <code>2C-CF-67-93-FE-61</code> · ping 3/3（5ms, TTL64）· TCP 22 开放 · SSH 指纹与有线侧一致 · 20 个常用端口仅 22 开放</td><td><span class="pill p-ok">验收通过</span></td></tr></table>
+
+<div class="note" data-page-node-id="dtNZDTnKZaxW3m63Rx5d9a">
+  <strong data-page-node-id="uPYiPVDaWTkZ5R2BCFi0IG">为什么之前一直「连不上」：</strong>IPv4 的发现手段（ping 扫描、ARP、mDNS）全部依赖对端有 IPv4 地址。树莓派的有线网卡只自动起了 IPv6 链路本地地址，等于「门牌号只写了 IPv6 版」，而我们在按 IPv4 的门牌号挨家敲门，自然是零回应。这不是线的问题，也不是密码的问题。
+</div>
+
+<h2 data-page-node-id="yZ16crPCaEOHoakcy4ZurD"><span class="num" data-page-node-id="qtLZTVZk0n7xcLkstZDu5b">2</span>目标与边界</h2>
+
+<div class="grid2" data-page-node-id="hLvUV0Wfxbih5KDFlMyEjU">
+  <div class="card" data-page-node-id="ZDazyLZxKLvWqGzzvBME0d">
+    <h3 style="margin-top:0" data-page-node-id="fFn7kmbnefcjMJir0CTI08">要做的</h3>
+    <ul style="margin-bottom:0" data-page-node-id="dE7Z2AfcpWsXXgBlnRWTEj">
+      <li data-page-node-id="p9HipI7OId2HDbGUbbCKHE">在现有 GO2 网页控制台里，<strong data-page-node-id="b1iqwt8ASGCQRUniUYB7if">同一个页面</strong>增加机械臂控制区</li>
+      <li data-page-node-id="bmbn3FObaM1QaXhWbuU5G9">能上扭矩 / 卸力 / 急停 / 逐关节点动 / 夹爪开合 / 回中位</li>
+      <li data-page-node-id="cE3d7dBoKiDhpl8BnYaoJZ">实时看到每个关节的角度、负载、电压、温度</li>
+      <li data-page-node-id="gIaajIlZWKtCeW7F6cyO7D">GO2 与机械臂之间有安全互锁</li>
+    </ul>
+  </div>
+  <div class="card" data-page-node-id="3kmQt7eFJT6E5OQhPESaE6">
+    <h3 style="margin-top:0" data-page-node-id="v5SOUEJKkHq61pTE2COMFJ">不做的（本轮）</h3>
+    <ul style="margin-bottom:0" data-page-node-id="EFYSwkH9BOr6ZN3SnmkSDH">
+      <li data-page-node-id="nisyWpXfFGYOVk6vx1k56N">不改机械结构、不动碳管与关节装配</li>
+      <li data-page-node-id="KAg0Z6joBmwF5K5Pc5zpVM">不做视觉识别与自动抓取（留作阶段 4）</li>
+      <li data-page-node-id="RGCISh7gb432E8WD6N04y1">不做逆运动学轨迹规划（先用关节空间点动）</li>
+      <li data-page-node-id="axr84EHcdz0ka5MFwXQ0v2">不依赖旧程序——旧代码已丢失，全部重建</li>
+    </ul>
+  </div>
+</div>
+
+<h2 data-page-node-id="dxTrxYAhWEoHsTsPWEdbI5"><span class="num" data-page-node-id="HyHruO8cM1XZmKP3bvfFW1">3</span>网络打通：三条路线</h2>
+
+<p data-page-node-id="p7SOoP1ZnXYPTmltVLidXV">这是<strong data-page-node-id="F4aggrkHy6Oxz8gNjmoS9v">唯一的前置阻塞项</strong>。树莓派必须先有一个浏览器/PC 能正常寻址的 IPv4 地址，后面的程序才有意义。</p>
+
+<table data-page-node-id="Lopdry1W0yW8YABMJGCaZt">
+  <tr data-page-node-id="yFqC4H2rDj3Lh1ygemO8V7"><th style="width:88px" data-page-node-id="oG2SktPVFIeLUkZ33eWcND">路线</th><th data-page-node-id="MGzWOFCoQ2vOnaSaD9WJ1u">做法</th><th data-page-node-id="uvPNbJ5MESJtDx7bJGYftp">优点</th><th data-page-node-id="rRRduzWlPWOBHY6CzllkbD">代价 / 风险</th></tr>
+  <tr data-page-node-id="EtTN5T5xJEIfBIfVbc66HI">
+    <td data-page-node-id="XWkTR7dPVmRHITbYK3JoVa"><strong data-page-node-id="NVOo8LbiHg3SNFt7mIbL4G">A</strong><br data-page-node-id="IZjA1ytLnJhXH999oTgivJ"><span class="pill p-info" data-page-node-id="uNIS5ZywizaNjmyBSBlUVi">已实测通过</span></td>
+    <td data-page-node-id="tbE8u1G1lVY24EcYklny9U">树莓派连 WiFi「访客」，密码 <code data-page-node-id="FDG9yIXLCqMyoYoA85WHII">12345678</code>，走 <code data-page-node-id="1QPCieSE5hnKTmVWYjmei5">192.168.20.x</code> 与电脑同网段</td>
+    <td data-page-node-id="6tO9B6Gasi8YaQ1CAmKu6z">不用网线，树莓派可独立摆放；手机也能访问</td>
+    <td data-page-node-id="t9BZdveoSP5Z2B9hidiQYE">访客网络可能开了 <strong data-page-node-id="55ZaAXDT1pZGJ4xbymIJzw">AP 隔离</strong>（客户端互不可见），需实测；无线延迟略高于有线</td>
+  </tr>
+  <tr data-page-node-id="eVX4dG6zqAuPVRV6Y4viWk">
+    <td data-page-node-id="ibzEMrp5m8RWy4ZNTciwIC"><strong data-page-node-id="DA6W9DPhIuoOZzVaaDYYHU">B</strong><br data-page-node-id="6XtGyy3K837fiuKwqXZ6Y9"><span class="pill p-ok" data-page-node-id="l64O995UwuctLzyPPItziv">推荐·主用</span></td>
+    <td data-page-node-id="QNpdrDQ8yWipqen6DV1ymS">保留网线，给树莓派有线口配静态 IPv4，如 <code data-page-node-id="wZpPD3FHGWy1Cu0ywY3yg1">192.168.168.101/24</code></td>
+    <td data-page-node-id="21UuhkqeSDBcQpgBlUg4hO">1 Gbps 直连、&lt;1ms、最稳，不受 WiFi 策略影响</td>
+    <td data-page-node-id="43bz4lirl0ABh0yVD7A1PN">需要一次 SSH 或屏幕操作（一次性配置）</td>
+  </tr>
+  <tr data-page-node-id="z7PixUWcmWI5opzGgwnJbc">
+    <td data-page-node-id="5cuH1FPLVM5xrcCYEMyKsn"><strong data-page-node-id="75Ybdg2QoOgMsGHJcV3tkQ">C</strong><br data-page-node-id="dBWgxXnkSa2oDNHr7dtAQh"><span class="pill p-warn" data-page-node-id="sOTVHmEWcu9endedE6ecKV">兜底</span></td>
+    <td data-page-node-id="eSK18IAJTDDflgEWke4Hro">不配 IPv4，PC 侧用 IPv6 link-local 访问树莓派并做代理</td>
+    <td data-page-node-id="tmdm1d8CHVEAnDGW61AFmT">零配置，现在立刻就能用</td>
+    <td data-page-node-id="PVnQr680bOxKAQUsLMu2io">地址带 <code data-page-node-id="WFIKWSG0Lubsxq5AfFx6S8">%17</code> scope id，浏览器无法直接打开，只能靠 PC 代理；树莓派服务要 bind <code data-page-node-id="581leymnG3XiclDFY6pS5Y">::</code></td>
+  </tr>
+</table>
+
+<div class="note warnbox" data-page-node-id="LEE4c314Lu6mpxrQQ76JW8">
+  <strong data-page-node-id="xtokwffWhqMqfCrO4ZsCwb">建议组合：B 为主 + A 为备。</strong>先用 B 把有线直连坐实（最稳、最快），再顺手连上「访客」WiFi 作为第二通路。这样即使某天网线被碰掉，也能通过无线找到它。
+</div>
+
+<h3 data-page-node-id="MgPhQRVE8fJ6XDDb02zwqc">3.1 路线 B 的具体操作（备用，本轮未采用）</h3>
+
+<p data-page-node-id="tznxORwatXC7R56nFUiMUv"><strong data-page-node-id="z2u58OBZYPVPeIXO4rSeVi">方式一：树莓派触摸屏上直接操作</strong>（最直观，不需要任何凭据）</p>
+<pre data-page-node-id="Jo3zxxTxxZEMW37gk77xbr"><span class="c" data-page-node-id="DA2nruEKMGUYVwe6AjLAf4"># 在树莓派桌面打开终端</span>
+ip -4 addr show          <span class="c" data-page-node-id="zUvFaJnfq0bJ0FouNmUAWG"># 确认当前状态：会看到只有 IPv6，没有 inet</span>
+sudo nmcli con show      <span class="c" data-page-node-id="Q8mDcr2ZFu7FcpRBg2aAA2"># 找到有线连接名，通常叫 "Wired connection 1" 或 "preconfigured"</span>
+sudo nmcli con mod "Wired connection 1" ipv4.addresses 192.168.168.101/24
+sudo nmcli con mod "Wired connection 1" ipv4.method manual
+sudo nmcli con up "Wired connection 1"
+ip -4 addr show          <span class="c" data-page-node-id="T3Cqo5WgysTLVtx7QotodA"># 应出现 inet 192.168.168.101/24</span></pre>
+
+<p data-page-node-id="PE2iWGVJ0fCAtKge2HLWhM"><strong data-page-node-id="eC8TqoD0CnXhKnJscY5oGo">方式二：从这台电脑 SSH 进去配</strong>（需要你提供树莓派的用户名和密码）</p>
+<pre data-page-node-id="klgb5R9HcFNqpdIhsDVjC6"><span class="c" data-page-node-id="AWOgmHZ3xUo594839p94hW"># 当前只能用 IPv6 link-local + 接口索引 17 连（Git Bash 需注意 % 转义）</span>
+ssh -6 pi@fe80::e0a6:ea89:7c84:b281%17
+<span class="c" data-page-node-id="cjE5jRBrCghaYk5YiwnzQX"># 登录后执行上面的 nmcli 三条命令即可</span></pre>
+
+<div class="note" data-page-node-id="XHAWdHeReV1T80hYxfsLkV">
+  配好之后，<strong data-page-node-id="LAHjBdIHOpRl1XhhiykFQ0">从电脑验证一句就够</strong>：<code data-page-node-id="3uA0VxKNncplgbKDz2JSdn">ping 192.168.168.101</code> 应立刻 4/4 通，延迟 &lt;1ms。这一步通过，后面全部解锁。
+</div>
+
+<h3 data-page-node-id="5gSjpqXoWgjQkmXzLeOE9D">3.2 路线 A 的操作</h3>
+<ol data-page-node-id="rf5HiCFAtFE87sEEPTtZX3">
+  <li data-page-node-id="RUuu79SxKrnQInxbkTEFbQ">树莓派屏幕右上角点 WiFi 图标 → 选「访客」→ 输入 <code data-page-node-id="4490EGS3IX3n3InCrcGVA4">12345678</code></li>
+  <li data-page-node-id="OvPhDUgjJTgR2bwHLnPMGn">连上后在终端执行 <code data-page-node-id="DaMuKAGeponlcuhf5PE2gE">ip -4 addr show wlan0</code>，记下 <code data-page-node-id="LwmWUrmBhfOUimgYXCEKET">192.168.20.x</code> 那个地址</li>
+  <li data-page-node-id="PihwG5foIeGjUzYIy1jD7n">从电脑 <code data-page-node-id="B6wUsWGM1lyVKLwBkCL2yR">ping</code> 该地址验证；若不通，大概率是访客网络开了 AP 隔离，实测 3/3 通、无隔离，路线 A 验收通过</li>
+</ol>
+
+<h2 data-page-node-id="1FHjrNY4zmThLLFznBd2vL"><span class="num" data-page-node-id="qQrz4i59cAewdHAjtBI6gW">4</span>目标架构</h2>
+
+<p data-page-node-id="EGVjnytqO5bMdwdjgGSSr7">核心设计原则：<strong data-page-node-id="iVFkml3KdWKCqQBBknnFiA">浏览器只跟这台电脑说话，绝不直连树莓派。</strong>这一条同时解决了三个真实问题——浏览器不支持带 <code data-page-node-id="8zd8kYsVCucKgoFN7bnxcv">%17</code> 的 IPv6 地址、跨源请求的 CORS 预检、以及手机上要记两个 IP。</p>
+
+<svg viewBox="0 0 680 320" xmlns="http://www.w3.org/2000/svg" data-page-node-id="s5aprblTadPi9BfasDN8Dh">
+  <defs data-page-node-id="DYm54NegUphscv594etqoi">
+    <marker id="a2" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" data-page-node-id="xc1YhdnmHwF96SArTBcJhT">
+      <path d="M0,0 L0,6 L7,3 z" fill="#2563eb" data-page-node-id="UHfsHXUKbevO7CbQukqGZQ"/>
+    </marker>
+    <marker id="a3" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" data-page-node-id="yVp2OiOgVZhwTWmIj948IG">
+      <path d="M0,0 L0,6 L7,3 z" fill="#15803d" data-page-node-id="O60ANQlrkVB6TV26e72s5c"/>
+    </marker>
+  </defs>
+
+  <!-- 浏览器 -->
+  <rect x="150" y="16" width="380" height="58" rx="11" fill="#eef4ff" stroke="#93b4f7" stroke-width="1.4" data-page-node-id="4VUKhmWybQbIWDQA4rSV3d"/>
+  <text x="340" y="40" font-size="13.5" font-weight="700" fill="#1e3a8a" text-anchor="middle" data-page-node-id="EHkmjfuKtVVESTmTIX5H0Z">浏览器（电脑 / 手机）</text>
+  <text x="340" y="59" font-size="11" fill="#334155" text-anchor="middle" data-page-node-id="RteAp9LakMCgqs4UmAauoN">同一个页面：GO2 视频 + 键盘操控 + 机械臂面板</text>
+
+  <line x1="340" y1="76" x2="340" y2="112" stroke="#2563eb" stroke-width="2" marker-end="url(#a2)" data-page-node-id="gH8ke3Qh37zoUGCBHA9DEK"/>
+  <text x="352" y="100" font-size="10.5" fill="#66748a" data-page-node-id="12e2eIjeJbk6PG2x1wiFF1">HTTP · 单一来源 · 无跨域</text>
+
+  <!-- PC -->
+  <rect x="110" y="114" width="460" height="96" rx="11" fill="#fff" stroke="#cbd5e1" stroke-width="1.4" data-page-node-id="zKF5gHMUvXSfBh2gAGTN9Q"/>
+  <text x="340" y="136" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle" data-page-node-id="xnY2cjRhWxY6mnheByoxQS">这台电脑 · go2_console.py  :8080</text>
+  <rect x="128" y="148" width="200" height="46" rx="8" fill="#f0f9ff" stroke="#bae6fd" data-page-node-id="duE8Eb5RH52k7OPAAni8EX"/>
+  <text x="228" y="167" font-size="11.5" font-weight="600" fill="#075985" text-anchor="middle" data-page-node-id="NATelQnKfBaUcA3d0Qw1NW">WebRTC 通道</text>
+  <text x="228" y="184" font-size="10.5" fill="#334155" text-anchor="middle" data-page-node-id="Rs6h958jQft52B3F4BBjZz">视频 · 运动 · 姿态</text>
+  <rect x="352" y="148" width="200" height="46" rx="8" fill="#f0fdf4" stroke="#bbf7d0" data-page-node-id="TP4brD5MW58Z28BFJOts9D"/>
+  <text x="452" y="167" font-size="11.5" font-weight="600" fill="#166534" text-anchor="middle" data-page-node-id="RlulaTMgx5pi0dX46yyRzP">/api/arm/* 反向代理</text>
+  <text x="452" y="184" font-size="10.5" fill="#334155" text-anchor="middle" data-page-node-id="L7pStIJBcxqWedYg6BvNTu">转发 + 超时 + 重试</text>
+
+  <!-- 分两路 -->
+  <line x1="228" y1="212" x2="228" y2="248" stroke="#0284c7" stroke-width="2" marker-end="url(#a2)" data-page-node-id="FLKPTA26Xa4lmSgXCC4iwT"/>
+  <line x1="452" y1="212" x2="452" y2="248" stroke="#15803d" stroke-width="2" marker-end="url(#a3)" data-page-node-id="171HZVKPE4Zuw2fESjObm2"/>
+
+  <!-- GO2 -->
+  <rect x="108" y="250" width="240" height="56" rx="10" fill="#f8fafc" stroke="#cbd5e1" data-page-node-id="FVCfMhwLTSsDBRTYPvVieD"/>
+  <text x="228" y="272" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle" data-page-node-id="HCUG5tC7j7TZaDDkQ3dcvM">宇树 GO2</text>
+  <text x="228" y="290" font-size="10.5" fill="#334155" text-anchor="middle" data-page-node-id="bR5Qap1uKmNJgD5Ag3JM6G">192.168.123.161 · 狗身 WebRTC</text>
+
+  <!-- 树莓派 -->
+  <rect x="360" y="250" width="232" height="56" rx="10" fill="#f0fdf4" stroke="#86efac" data-page-node-id="w4veMur4Gpz75AE0plX4Fv"/>
+  <text x="476" y="270" font-size="12" font-weight="700" fill="#14532d" text-anchor="middle" data-page-node-id="oANtlwrfiTpIYOTrCIPTNo">树莓派 · arm_server.py :8090</text>
+  <text x="476" y="287" font-size="10.5" fill="#334155" text-anchor="middle" data-page-node-id="867NOYGzoD8zPHvtOpwKUV">串口 1Mbps → ST3215 ×6</text>
+  <text x="476" y="301" font-size="10" fill="#66748a" text-anchor="middle" data-page-node-id="uAfpRW4GEC4rXyvVAG4yPi">192.168.20.192（路线 A · 已通）</text>
+</svg>
+
+<h2 data-page-node-id="tctBIBSLWkHJhxvjnzmnKN"><span class="num" data-page-node-id="REqwZLc1RNGHmqfo5eixx0">5</span>程序改造清单</h2>
+
+<p data-page-node-id="1kQPaOXtfTlqjKo8815A3P">现有资产可以直接复用，不需要从零写协议层：</p>
+
+<table data-page-node-id="zxE8UUsh8SWfd0noT9sp8N">
+  <tr data-page-node-id="hrfiTa4ishJ3JGbfZPFpKl"><th style="width:170px" data-page-node-id="lw5sJvxSPFYtmLnfVyX0Dy">文件</th><th data-page-node-id="E26R9zBLG5OILvvJ40QlF2">现状</th><th data-page-node-id="FBRTM4gWXKgSQQA8CCDAY8">本轮要改什么</th></tr>
+  <tr data-page-node-id="jMi5bqyVFYtwTHWdm7MsuO">
+    <td data-page-node-id="njEbeunbqelYrxMSL4rb0Y"><code data-page-node-id="yuddrOaCAqEFWqaG2Yrc4l">arm_bus.py</code></td>
+    <td data-page-node-id="QiEWJTAyhKEm4umaPDGr8i"><span class="pill p-ok" data-page-node-id="uS6elNAWLlogxZOVwXGvXw">已完成</span> ST3215 总线驱动，协议帧 / 校验 / 安全上扭矩 / 同步写都已验证</td>
+    <td data-page-node-id="Lm2EAxXoXJILuOHMhQHGAj">基本不动。真机上如遇波特率差异再调</td>
+  </tr>
+  <tr data-page-node-id="wpcTDJtyXKWrl736sZ4BDb">
+    <td data-page-node-id="FXxZ4yo8Cqe4Awi2atnWdt"><code data-page-node-id="E81fFudm75kYqYoSfr1gzc">arm_probe.py</code></td>
+    <td data-page-node-id="wZU4DyZZAHIpZqRXsPUl8C"><span class="pill p-ok" data-page-node-id="EusdLhNaX3atudUGCaVGXP">已完成</span> 只读硬件体检：扫 ID、读位置/负载/电压/温度</td>
+    <td data-page-node-id="OiMgQb9wG3FTmea2eMIJ7i">不动。这是第一步要跑的脚本</td>
+  </tr>
+  <tr data-page-node-id="CPvvNr9gBDfnbX7IS9oExg">
+    <td data-page-node-id="O7O5EWOlTCirmZ8csQxn3G"><code data-page-node-id="dXRsHy4CrBD1ALAFdr5FqK">arm_server.py</code></td>
+    <td data-page-node-id="aNTF0MgA8S5Qy2uGOcAfIh"><span class="pill p-ok" data-page-node-id="W9lXXitHk7aL7Hhttq0jcz">已完成</span> 树莓派网页控制台，默认 8081</td>
+    <td data-page-node-id="r1KBFPnLVIopPnJDIVZRrL"><strong data-page-node-id="6wZC2RtGbZk2AZNEUAgHpE">端口 8081 → 8090</strong>（本机 8081 被系统占用，统一避开）；增加 <code data-page-node-id="qcuRBmHwudm0TywBPgRHND">/api/ping</code> 供 PC 探活</td>
+  </tr>
+  <tr data-page-node-id="8XBciSXHbjuj6QJYpOzp8H">
+    <td data-page-node-id="6CcyiptYX9jLhGYxdETTKw"><code data-page-node-id="XPA7MEqkqMSdCes9XL9uHT">arm_config.json</code></td>
+    <td data-page-node-id="YBxeYLCVLlKD1fXiSwFsJ2"><span class="pill p-warn" data-page-node-id="zper3OhK0bpgYABF3v8uk5">占位值</span> ID 1~6、限位 500~3600、夹爪开合 2500/1700</td>
+    <td data-page-node-id="KqcXmo2eWGPehTHTvw2teB"><strong data-page-node-id="minm9C1rlizJLzCBq6Toww">必须</strong>用体检实测值替换：真实 ID、每关节软限位、中位、夹爪实测开合</td>
+  </tr>
+  <tr data-page-node-id="R5QqPntii2XuZTqBC7HMbI">
+    <td data-page-node-id="1g7H4zThrb68MfKXWhmayG"><code data-page-node-id="okj480qtYaEFokcj0Bm07r">go2_console.py</code></td>
+    <td data-page-node-id="5jeG8OtDWBakYKLXyyWofi"><span class="pill p-ok" data-page-node-id="W2y2WJJfSDAtrONFwnGbzz">已完成</span> GO2 网页控制台，593 行，路由 <code data-page-node-id="GqUVflETL5CIQ4mS5e4WWz">/</code> <code data-page-node-id="GgYiYPX3cNRBLcb9QZ32gg">/video_feed</code> <code data-page-node-id="pTrrph7npIrBJcHmsYuVw1">/api/keys</code> <code data-page-node-id="uxWpCT5sFCervimksGEls4">/api/cmd</code> <code data-page-node-id="xmTnFvDZ56qsrxuHfEEJh5">/api/status</code></td>
+    <td data-page-node-id="Fuo21QFfsNPnceYNHFfLK3">新增 <code data-page-node-id="YG2G0FHAkhFWmafdo4eqHf">/api/arm/state</code>、<code data-page-node-id="YNHGUXSRoyHIVPoSi8d5FA">/api/arm/cmd</code> 代理；前端加「机械臂」卡片；加 GO2↔机械臂互锁</td>
+  </tr>
+  <tr data-page-node-id="CBXpQUANBRZTVDPw09lcoD">
+    <td data-page-node-id="RAXcb6ZJXfr8FFTYdqKT5E"><code data-page-node-id="GxlVVziGRQg9AODbhE5Q9x">arm_selftest.py</code></td>
+    <td data-page-node-id="eicsMmLTqvaZIyJcxg84lu"><span class="pill p-ok" data-page-node-id="wzSKHTljEsOuQeLh1B7217">24/24 通过</span> 离线协议自测</td>
+    <td data-page-node-id="akFouPvqtKq2bsK8KBk2OR">不动，改完随时回归</td>
+  </tr>
+</table>
+
+<h3 data-page-node-id="OciHEWdQLXj3Kgx9fuyRbc">5.1 前端要加的面板</h3>
+
+<div class="grid2" data-page-node-id="upJu4l6P4B9f1SRH6NUFlo">
+  <div class="card" style="margin:0" data-page-node-id="1QCveUDrOqrHacyBQQB7vG">
+    <p class="kv" data-page-node-id="7gjKZIcfXjrsN1BfE385bA"><b data-page-node-id="ZSLOMOGiDKPB8T31BmNX1B">状态区</b>：连接指示灯（PC↔树莓派）、总线在线舵机数、电压、最高温度、最高负载</p>
+    <p class="kv" data-page-node-id="cTpoKrNKRTMyTbOnfO2jiC"><b data-page-node-id="8Z2sWfLND9iVl0T5aGMYpW">安全区</b>：<code data-page-node-id="UsDgilvevSDS8mgdPlALIY">上扭矩</code> / <code data-page-node-id="oEXhPQoJB73IGq6EsiUpJX">卸力</code> / <span class="pill p-bad" data-page-node-id="pitNnJc07qBoJSLApMeYk8">急停</span>（红色、最大、永远可点）</p>
+    <p class="kv" style="margin-bottom:0" data-page-node-id="zZZN4eFL5NtgoD1ecb9GoH"><b data-page-node-id="FDynxs16mrg7zckzuTEh0I">动作区</b>：<code data-page-node-id="JW9GxxYI3KPzUnUAqwlNZE">回中位</code> / <code data-page-node-id="aoqXttzpN3McHTRl9UDHVX">夹爪张开</code> / <code data-page-node-id="WVb2HkeBqw7AwV4c5GqpCi">夹爪闭合</code> / <code data-page-node-id="6vBW9daDukSu5kkpx91WYf">重扫总线</code></p>
+  </div>
+  <div class="card" style="margin:0" data-page-node-id="TY0lhJxOgdTT6KGG54QDY1">
+    <p class="kv" data-page-node-id="tUiuiTDVnmQczAASn5vEUs"><b data-page-node-id="3sxR37mSzbar4cvlIrk3k4">关节区</b>：6 条滑块，每条显示「名称 · 当前角度 · 目标角度 · 负载 %」</p>
+    <p class="kv" data-page-node-id="9RjypTyPkT19sXBQnib1KP">滑块拖动即下发，但受软限位约束；越界自动夹到边界</p>
+    <p class="kv" style="margin-bottom:0" data-page-node-id="Nd0XesNbz7CF7zZFcyhRWL"><b data-page-node-id="kivD0I0Aq63ELb1p4AvwXF">联动区</b>：<code data-page-node-id="FBoOM8w4SPZHHshtGbSMCp">抓取预设 A/B/C</code>（可录当前姿态为一键预设）</p>
+  </div>
+</div>
+
+<h3 data-page-node-id="euzu5ZCAHeHHP9k0rUWDcz">5.2 代理层接口设计</h3>
+
+<pre data-page-node-id="4VNZX47Uhl33AeuAD7cpgu"><span class="c" data-page-node-id="erqDpVyL056DKpzCjDZLNz"># 浏览器只调这几个，全部走 PC:8080，同源无跨域</span>
+GET  /api/arm/state        <span class="c" data-page-node-id="9tLNTvs3rY8nkU49uGUdvM"># 透传树莓派 /api/state，附加代理延迟</span>
+POST /api/arm/cmd          <span class="c" data-page-node-id="1b1azYppB9uuDyE2IT61V4"># {action:"enable|disable|estop|joint|grip|home|rescan", ...}</span>
+
+<span class="c" data-page-node-id="gBmn64XuN5KKEKrOPbGHGZ"># 代理内部（PC → 树莓派）</span>
+ARM_BASE = "http://192.168.20.192:8090"   <span class="c" data-page-node-id="YopfvCAQJhymchEekpSc9t"># 路线 A 实测地址</span>
+<span class="c" data-page-node-id="Huu182uoUf65BD3GBaNvWa"># 若走路线 C：ARM_BASE = "http://[fe80::e0a6:ea89:7c84:b281%2517]:8090"</span>
+<span class="c" data-page-node-id="EDm1MAc3nuZ5doUDvUmF7I">#   注意 URL 里的 % 要写成 %25，Python requests 才能正确解析 scope id</span></pre>
+
+<h2 data-page-node-id="LvTmSFzOT7CQy3sKzDp2jy"><span class="num" data-page-node-id="WzO58eeJ71EYXbf6lFtIiF">6</span>安全设计（不可省）</h2>
+
+<table data-page-node-id="2945aXK6VZ0y83yOYKsN7A">
+  <tr data-page-node-id="mV1FQXgzrSTckqWA4Lrm71"><th style="width:190px" data-page-node-id="aVOhqI60OTr1HIrVVCHW3u">机制</th><th data-page-node-id="mH4Uib5NT8f8qMd1xuB3bK">规则</th></tr>
+  <tr data-page-node-id="OfJn2p7Rvgu2zVapvq7L6H"><td data-page-node-id="tXDADOApZjDUfEfVbRCbtM">默认卸力</td><td data-page-node-id="X34q2LU9id5GBTBm8UsAAZ">服务启动、页面刷新、连接断开，一律处于<strong data-page-node-id="Hb1WWE9Psi8dC9bAg354pR">卸力</strong>状态；必须显式点「上扭矩」才允许运动</td></tr>
+  <tr data-page-node-id="35tv1TEGE8xTmTxuMEZcRH"><td data-page-node-id="IBN2XJxr8pJQrkGopau49l">上扭矩防弹臂</td><td data-page-node-id="ExZWKOA8l1FGPtp6UIPzTR">顺序固定：先读当前位置 → 把目标位置写成当前位置 → 再使能扭矩。杜绝舵机猛弹到零位</td></tr>
+  <tr data-page-node-id="EerhYDIXhlJDI3OFVN6oS3"><td data-page-node-id="Fy83psFlGpfX8Hnk7iqVJj">软限位</td><td data-page-node-id="YsgW1gxg6zyTU8VkJ47Lqm">每个关节在 <code data-page-node-id="60f1bTfhTKfbESaJCl4i6k">arm_config.json</code> 里有 min/max，所有目标值先夹再下发</td></tr>
+  <tr data-page-node-id="3dTCyqOGmOOZcmzHrMuSdw"><td data-page-node-id="SYGuDHa5LhKBac9MCfNPDc">状态保护</td><td data-page-node-id="gJlnJ8LeR203H5j82Cbeeu">温度 &gt; 70℃、负载 &gt; 85%、状态字节报过载/过流 → <strong data-page-node-id="eR5WMjpoxZDZ4rQXK4F5Ej">立即全部卸力</strong>并告警</td></tr>
+  <tr data-page-node-id="ZYZ1ThDAMI6YCehJU1gpoC"><td data-page-node-id="w5czzhXXekZgGR1uCf3cfK">GO2 互锁</td><td data-page-node-id="U8XhXpRAt9dNfNh7o7NDs7">GO2 正在行进（有按鍵或 cmd_vel 非零）时禁止伸臂；机械臂伸出（肩角偏离中位）时 GO2 速度上限降到 30%</td></tr>
+  <tr data-page-node-id="UYJk7sklDaIbayeh767yiJ"><td data-page-node-id="eYeAhBqnCkWVBJlQjQotz0">心跳看门狗</td><td data-page-node-id="sCQhZ2sGCbD5KrS81uCnPF">前端 200ms 上报一次；PC 1 秒收不到 → 树莓派侧 1 秒收不到转发 → 自动卸力</td></tr>
+  <tr data-page-node-id="GPEwCgF3HpH2krqBqWDb5M"><td data-page-node-id="w15dvO27MCyto6iyHxsTxl">急停</td><td data-page-node-id="rgfDIc7WHy4Uvj12BamPnM">红色急停按钮只发「卸力」，不做任何位置运动；连点无效也安全</td></tr>
+</table>
+
+<div class="note danger" data-page-node-id="zewDsyhiMBAbChsPSaGU6E">
+  <strong data-page-node-id="4yQ0IUMpBuCUjCtgEZewUk">扭矩余量提醒：</strong>此前量化计算显示，ST3215 在水平前伸姿态下肩关节需求约 2.9~4.8 N·m，已超出额定 0.98 N·m。程序层面必须做的事：<strong data-page-node-id="EoY82O39Hpi9Hmfp44TFcC">禁止满载水平远伸</strong>，抓取动作一律「先收臂靠近、再伸、立刻收」。这不是软件能弥补的机械短板，只能靠使用姿态规避。
+</div>
+
+<h2 data-page-node-id="akJH566EHRDvbgocUQ6yEN"><span class="num" data-page-node-id="uPxxgE7eKB8I596bhtyaoZ">7</span>分阶段实施</h2>
+
+<div class="step" data-page-node-id="EANDBfzUYrZnHusYaIDFsm">
+  <div class="no" data-page-node-id="5QGCcXjLzkIj4ebE81k5c0">0</div>
+  <div class="body" data-page-node-id="icYNOnjYrW1NHREidLn4MR">
+    <h4 data-page-node-id="5WJPifrspewXEnCHIuGmZY">网络打通 <span class="pill p-info" data-page-node-id="T8HqqVtrXfHkI6YRvHZeif">今天就能完成</span></h4>
+    <p data-page-node-id="HM2AnDBzoi9qzZweaywmip">用户在树莓派屏幕连「访客」WiFi（密码 <code>12345678</code>），DHCP 自动分配到 <code>192.168.20.192</code>。<span class="pill p-ok">已完成</span></p>
+    <p data-page-node-id="iITYpq3hniJg3OQQvCys0C"><strong data-page-node-id="DH9IMTOqAbgnbgodeZ9cCQ">验收：</strong>电脑 <code data-page-node-id="lDcvT4LxlOvlLPVRMhWQK2">ping 192.168.20.192</code> 3/3 通（5ms，TTL64），ARP 拿到树莓派 MAC，TCP 22 开放。</p>
+  </div>
+</div>
+
+<div class="step" data-page-node-id="opmLVh4rYg2ugzgoy4HzcX">
+  <div class="no" data-page-node-id="cxolDUKXSbFYCVoV4WFw3T">1</div>
+  <div class="body" data-page-node-id="Hjyk2ZIByIrtjY4f9LFrjG">
+    <h4 data-page-node-id="tRALqxQ0TQIrcuTQj2AxVn">硬件体检（纯只读，舵机不动）</h4>
+    <p data-page-node-id="Pfkt5F0nze4zK3bm1xIzXF">把 <code data-page-node-id="hkHUhCYz5IjfmD1NCyoX2j">arm_bus.py</code> / <code data-page-node-id="yVMaBtpnrdUi7qfJSmEcLX">arm_probe.py</code> 拷到树莓派，装 <code data-page-node-id="CywxEp2Em6Owsg4ooypykp">pyserial</code>，执行体检。</p>
+    <pre data-page-node-id="GQzqqspBUaJERjiSwwPhQd">pip3 install pyserial
+python3 arm_probe.py --json arm_probe_report.json</pre>
+    <p data-page-node-id="V3fe1SssOibLnAKhO8Tvwr"><strong data-page-node-id="RAPXSbzJxsolfDHL3MmgD3">产出：</strong>6 个舵机的真实 ID、当前位置、电压、温度、负载、状态字节。据此改 <code data-page-node-id="GB7x2fas8au69F2sAH17Vw">arm_config.json</code>。</p>
+    <p data-page-node-id="AgO9OaP5EPXFlbm7BEEbsz"><strong data-page-node-id="m7JIZUxiqRMGyGih7BWHY5">验收：</strong>6 台全部 ping 到；电压在 11~12.6V；无过载/过温状态位。</p>
+  </div>
+</div>
+
+<div class="step" data-page-node-id="8gAVz99u9DxrPu6A9YIHme">
+  <div class="no" data-page-node-id="faBozmCBWQd8jX66Rr7uMs">2</div>
+  <div class="body" data-page-node-id="FuHgIRkcXoXyDoarvzziAO">
+    <h4 data-page-node-id="GbYukj2ojjJuJfBXfItZyk">机械臂独立网页跑通</h4>
+    <p data-page-node-id="blNebua0T2sh1b4UZNSiDn">树莓派上起 <code data-page-node-id="9sUsaJZPZpxZdaVnoWdTeQ">python3 arm_server.py --host 0.0.0.0 --listen 8090</code>，电脑浏览器打开 <code data-page-node-id="CnYHhP05MyWUmDpg94FEXk">http://192.168.20.192:8090/</code>。</p>
+    <p data-page-node-id="msHBScUJpeYISZtxQzxRmG"><strong data-page-node-id="PMWVFWIapWChkNZskSeAd7">验收：</strong>能上扭矩；单个关节 ±3° 点动正常且方向正确；急停立即生效；夹爪开合到位。</p>
+  </div>
+</div>
+
+<div class="step" data-page-node-id="m1jUOA5duEJrY6vhBhfq3j">
+  <div class="no" data-page-node-id="1w2nlUdqi1sHrwrgFaHEOa">3</div>
+  <div class="body" data-page-node-id="uHd2z7mAIzt3xBoIn6RBBA">
+    <h4 data-page-node-id="XjqYnTU3YGBfbK6EfW0zUp">合入 GO2 页面</h4>
+    <p data-page-node-id="NVB0XRhrJs93QCFi2nLUf4">改 <code data-page-node-id="xGznHf8ZG7OFVBsLDIu1Xo">go2_console.py</code>：加代理路由 + 前端机械臂卡片 + 互锁。</p>
+    <p data-page-node-id="Aeg3WKUy63r2FuPLjkPGMh"><strong data-page-node-id="xWUzb3AEatbaRWDnEwMDEm">验收：</strong>一个页面里同时看到 GO2 实时视频、能用键盘控狗、能控机械臂；拔掉网线后机械臂自动卸力且页面明确提示离线。</p>
+  </div>
+</div>
+
+<div class="step" data-page-node-id="csxylkw4H8XBgxFZsrgxX5">
+  <div class="no" data-page-node-id="JzwdI0KiSf4byFWkrEt5J4">4</div>
+  <div class="body" data-page-node-id="wtBjCVefGTNVyqlMFEjOCB">
+    <h4 data-page-node-id="KGwRM3BU1h3bwBZFJ87eCw">联动抓取（可选，看需求）</h4>
+    <p data-page-node-id="KIUEnnBMivsv8p6K3n8OB2">录 3 组抓取预设姿态；做「走近 → 收臂准备 → 伸臂 → 夹取 → 收臂 → 退回」的一键序列；条件允许再接摄像头做视觉对位。</p>
+    <p data-page-node-id="g0OZdLD4WQl9DnXcTbN9WM"><strong data-page-node-id="nLji1EXWTL1oPX6ULsdRqF">验收：</strong>能稳定夹起并搬运一个 250g 物体，全程无过载告警。</p>
+  </div>
+</div>
+
+<h2 data-page-node-id="xLuSxZ9b7cxVkdlqkF7nwl"><span class="num" data-page-node-id="D3nV1BHE39NkbSrhxfW01f">8</span>验收标准汇总</h2>
+
+<table data-page-node-id="XiJE5Zzk6j7yTczS2Y9XYk">
+  <tr data-page-node-id="XFtHTKs8Ynoo2zh4sy5mNf"><th data-page-node-id="t7oCEZrKF7bnMGT8XF60m9">阶段</th><th data-page-node-id="TQbFdy8xgD6oW9UELZmlWg">通过条件（全部满足才算过）</th></tr>
+  <tr data-page-node-id="X3gL9qTkhIUcPT0lfyVrF8"><td data-page-node-id="auDE2z95pnzAmDhsBuDZFB">0 网络</td><td data-page-node-id="wLhI5SBIqi1MxAuyHNWlLv"><code data-page-node-id="yARU8tebOKDFDnD6hKtkoP">ping 192.168.20.192</code> 通（已达成）；<code data-page-node-id="lNLFAM3WZ9KlnhcN1cp4mn">curl http://192.168.20.192:8090/api/state</code> 能返回 JSON（待阶段 2）</td></tr>
+  <tr data-page-node-id="vSqSww6FGnOebS6Ph7pBwQ"><td data-page-node-id="cun8MUcxGN5l6zyGDKSAYj">1 体检</td><td data-page-node-id="2seIyhvHZTxysx4cfB3dvV">6 台舵机全部应答；电压 11~12.6V；温度 &lt;50℃；状态字节无异常位</td></tr>
+  <tr data-page-node-id="GCWuGTRlcz6LlfXwQbLnEU"><td data-page-node-id="qWggcpDGUunzKuHNccxthH">2 独立网页</td><td data-page-node-id="fDJ70Ux9oWay0PXSk9s59c">上扭矩不弹臂；单关节点动方向正确；急停&lt;100ms 生效；夹爪能开合</td></tr>
+  <tr data-page-node-id="lNKKrSoA5twn1aoravF8ZN"><td data-page-node-id="y66bkFPXGGl1ebFcNykAwQ">3 合入</td><td data-page-node-id="osSR0ECDLMpGYcuJ5vSiCk">单页面双控；断网/断电时自动卸力并提示；GO2 行进时机械臂拒绝伸臂</td></tr>
+  <tr data-page-node-id="YXEFWTP4xzl3R3w7lItE8c"><td data-page-node-id="tTcxHZfmAfg7EOvKYouxYB">4 联动</td><td data-page-node-id="F4giLimCJ5Bx2T6CMfDWSu">能夹起 250g 物体并搬运；全程温度 &lt;70℃、负载 &lt;85%</td></tr>
+</table>
+
+<h2 data-page-node-id="FIhNpTQ6yFGH7jcF6KdrYL"><span class="num" data-page-node-id="R8RoeYHAWtYc2JqAbxU8c9">9</span>风险与对策</h2>
+
+<table data-page-node-id="xLkVD8R0AwQND4bdwYoIVB">
+  <tr data-page-node-id="mHTJ7wGdgnrIfz0MwnzV6G"><th style="width:230px" data-page-node-id="Dryyz2aKxUuH0wf9Ie9R47">风险</th><th data-page-node-id="OLBoU6bkkyRFrhZpHkqNbz">说明</th><th data-page-node-id="F8gigPsQCW8hHlGQrAF1Es">对策</th></tr>
+  <tr data-page-node-id="YT9AmnZUpfgeBYMjDr3j1S"><td data-page-node-id="L9NZn0zTAeoLyBoO09TlkT">肩关节扭矩不足</td><td data-page-node-id="dkMazD98VbhkfPXHVYFVn3">ST3215 额定 0.98 N·m，水平前伸需求 2.9~4.8 N·m</td><td data-page-node-id="ybLC753mCnUGDNb5ZaiUVB">软件禁止远伸满载；抓取先收臂；必要时换 ST3025 或加减速</td></tr>
+  <tr data-page-node-id="e01Er3Y4rvk0dfFsOcgEk6"><td data-page-node-id="USh0IdMsunDFiGkIwxnmpu">供电不足</td><td data-page-node-id="cylFuWWaDlNNz6VpECXEXf">6 台舵机全堵转约 16.2A @12V，从树莓派取电必然掉压重启</td><td data-page-node-id="tqlMHdqU8BQPrjVuc1e8JI">舵机独立供电，共地；树莓派单独 5V/3A；电源线径足够</td></tr>
+  <tr data-page-node-id="oWDCoarHQKWK9JTmY8S5Xv"><td data-page-node-id="OpNpGy55zys3ipQpLPNvq1">访客网络 AP 隔离</td><td data-page-node-id="MbSriKPI6GhsTjNSXGjVrA">已实测排除：ping 3/3 通、TCP 22 开放，访客网络未开启隔离</td><td data-page-node-id="KyeBwiY6bJDOk9Z9GZwFpq">已排除；以太网 IPv6 链路作为第二通路备用</td></tr>
+  <tr data-page-node-id="SByACZzHWHCBU31bn4VPZE"><td data-page-node-id="aG1GMgUMC6cile9wZbjETl">ID / 限位是占位值</td><td data-page-node-id="E99j9NrCbA4cRnFEaEN1Cy"><code data-page-node-id="aHFYW8WriJBlt6QoIhB7g3">arm_config.json</code> 现在是 1~6 猜的，直接跑可能撞限位</td><td data-page-node-id="LVq0P5hnBEzSH7S9lTZwH3"><strong data-page-node-id="Cw2ikSEBcRGTaxh71yC7mc">必须先跑体检</strong>，用实测值替换后再上扭矩</td></tr>
+  <tr data-page-node-id="PWWSopgKN6qFtmGuQ4yZQU"><td data-page-node-id="5cskQypn3n1S7RzJjcC6dI">端口冲突</td><td data-page-node-id="xgnIm2fpPKomXyRv1ukKWm">本机 8081 已被 <code data-page-node-id="yQGY8vWYqSQyTk1OJTWewt">LocalServer</code> 占用</td><td data-page-node-id="ZdAF7jdhh2tGF6eWsIAVxu">机械臂服务统一用 8090</td></tr>
+  <tr data-page-node-id="grwIH65Sz8COq7Vpl2CDbS"><td data-page-node-id="jYDQ1UqfQSZMeNY4kBDs0B">旧程序无参考</td><td data-page-node-id="o9iClEATNZFXbgBzER1To7">无法复用旧逻辑与标定值</td><td data-page-node-id="Ce5Pi9T4EoEyWD4fDu53dK">全部重建，但协议层 <code data-page-node-id="Cz3sWX87Pi56BWhV0ezMjA">arm_bus.py</code> 已自测 24/24 通过，风险可控</td></tr>
+</table>
+
+<h2><span class="num">10</span>阶段 0 验收结果与下一步</h2>
+
+<div class="card">
+  <p style="margin-top:0"><strong>路线 A 已验收通过。</strong>用户选择 WiFi 方案，实测结果：</p>
+  <table>
+    <tr><th>检查</th><th>结果</th></tr>
+    <tr><td>地址纠正</td><td>用户给的 <code>192.128.20.192</code> 为笔误，实测不通；正确地址 <code>192.168.20.192</code> 通</td></tr>
+    <tr><td>ICMP</td><td>3/3 通，RTT 5ms，TTL 64（Linux 主机）</td></tr>
+    <tr><td>MAC</td><td><code>2C-CF-67-93-FE-61</code>，OUI <code>2C:CF:67</code> = 树莓派；与有线网卡 <code>...FE:5F</code> 仅差末位，确认同一台设备的两块网卡</td></tr>
+    <tr><td>TCP / AP 隔离</td><td>22 端口开放；20 个常用端口中仅 22 开放 → 访客网络<strong>没有</strong>开启客户端隔离</td></tr>
+    <tr><td>SSH</td><td>IPv4 连接正常，返回 <code>Permission denied (publickey,password)</code> → 系统与认证服务正常，仅缺登录凭据；昨天 IPv6 的 <code>%17</code> 超时问题不复存在</td></tr>
+    <tr><td>服务现状</td><td>树莓派上无任何 Web 服务，旧程序确实已丢失，需要从零部署</td></tr>
+  </table>
+
+  <h3>下一步：只差一个 SSH 凭据</h3>
+  <p>阶段 1 需要把 <code>arm_bus.py</code> / <code>arm_probe.py</code> / <code>arm_server.py</code> / <code>arm_config.json</code> 放到树莓派上并跑只读体检。树莓派目前只开了 22 端口，所以文件传输必须走 SSH/SCP。两条路选一：</p>
+  <ul>
+    <li><strong>给我树莓派的登录用户名和密码</strong>：我直接从这台电脑 SCP 部署、装 <code>pyserial</code>、跑体检，并把实测 ID/限位写回 <code>arm_config.json</code>。你不用动手。</li>
+    <li><strong>你在树莓派屏幕上操作</strong>：我给你一份「复制粘贴即可」的命令清单（含从本机取文件的办法），你在终端敲一遍，把体检 JSON 发我。</li>
+  </ul>
+  <p style="margin-bottom:0;color:var(--muted);font-size:13.4px">在此之前，所有项目代码保持冻结，机械臂不会收到任何指令、不会上扭矩。</p>
+</div>
+
+<footer data-page-node-id="KGUgAergWcarfn5WerjLHz">
+  本文档基于 2026-11-19 现场只读检测生成。检测过程未向任何舵机、串口、外设下发指令，未修改 IP / 路由 / 防火墙配置，未改动任何物理接线。
+</footer>
+
+</div>
+</body>
+</html>

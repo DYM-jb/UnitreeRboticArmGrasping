@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GO2 四足平台加装 ST3215 机械臂 · 可行方案</title>
+<style>
+  :root{
+    --bg:#f6f8fb; --card:#fff; --line:#e4e9f2; --txt:#1b2431; --muted:#66748a;
+    --accent:#1d4ed8; --accent-soft:#eef3ff; --ok:#15803d; --ok-soft:#ecfdf3;
+    --warn:#b45309; --warn-soft:#fffbeb; --bad:#be123c; --bad-soft:#fff1f3;
+    --ink:#0e1726;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+       -webkit-font-smoothing:antialiased}
+  .page{max-width:1000px;margin:0 auto;padding:40px 32px 80px}
+  h1{font-size:28px;line-height:1.3;margin:0 0 10px;letter-spacing:-.3px;font-weight:700}
+  h2{font-size:19px;margin:44px 0 14px;padding-bottom:9px;border-bottom:2px solid var(--line);
+     font-weight:650;letter-spacing:-.1px}
+  h3{font-size:15px;margin:24px 0 8px;font-weight:650;color:#243449}
+  p{margin:9px 0}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 22px}
+  .meta{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;
+        border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+        padding:10px 0;margin-bottom:26px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+        padding:20px 22px;margin:16px 0;box-shadow:0 1px 2px #0e17260a}
+  .verdict{background:linear-gradient(135deg,#f0f6ff,#fbfdff);border:1px solid #cfe0ff;
+           border-radius:14px;padding:22px 24px;margin:18px 0}
+  .verdict .tag{display:inline-block;background:var(--accent);color:#fff;font-size:11.5px;
+                font-weight:600;letter-spacing:.6px;padding:3px 10px;border-radius:999px;
+                margin-bottom:10px}
+  .verdict h2{border:0;margin:0 0 10px;padding:0;font-size:18px}
+  .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 6px}
+  .kpi div{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+  .kpi .l{font-size:11px;color:var(--muted);letter-spacing:.3px}
+  .kpi .v{font:700 19px/1.3 ui-monospace,Consolas,monospace;margin-top:2px}
+  .kpi .v.bad{color:var(--bad)} .kpi .v.ok{color:var(--ok)} .kpi .v.warn{color:var(--warn)}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+  th{background:#f4f7fc;text-align:left;padding:9px 11px;font-weight:600;font-size:12.5px;
+     color:#3a4a61;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 11px;border-bottom:1px solid #eef2f8;vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  td.num,th.num{font-family:ui-monospace,Consolas,monospace;text-align:right;
+                 font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:6px;
+        font-weight:600;white-space:nowrap}
+  .pill.ok{background:var(--ok-soft);color:var(--ok)}
+  .pill.warn{background:var(--warn-soft);color:var(--warn)}
+  .pill.bad{background:var(--bad-soft);color:var(--bad)}
+  .note{border-left:3px solid var(--accent);background:var(--accent-soft);
+        padding:12px 16px;border-radius:0 9px 9px 0;margin:16px 0;font-size:13.5px}
+  .danger{border-left-color:var(--bad);background:var(--bad-soft)}
+  .warnbox{border-left-color:#d97706;background:var(--warn-soft)}
+  .note b{font-weight:650}
+  ul,ol{margin:9px 0;padding-left:22px}
+  li{margin:5px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .fig{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:18px 0}
+  .fig svg{display:block;width:100%;height:auto}
+  .cap{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+  code{background:#f1f4fa;padding:1px 6px;border-radius:5px;font-size:12.5px;
+       font-family:ui-monospace,Consolas,monospace}
+  pre{background:#0e1726;color:#dbe7f7;padding:14px 16px;border-radius:10px;
+      overflow-x:auto;font-size:12.5px;line-height:1.65;margin:12px 0}
+  pre code{background:none;padding:0;color:inherit}
+  .step{display:flex;gap:14px;margin:14px 0;align-items:flex-start}
+  .step .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;
+           font-size:12.5px;font-weight:700;display:flex;align-items:center;
+           justify-content:center;margin-top:2px}
+  .step .b{flex:1}
+  .step .b b{font-weight:650}
+  hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+  .toc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 22px;margin:20px 0}
+  .toc ol{margin:0;padding-left:20px;columns:2;column-gap:32px}
+  .toc a{color:#2b3a52;text-decoration:none;font-size:13.5px}
+  .toc a:hover{color:var(--accent)}
+  @media(max-width:760px){
+    .page{padding:24px 16px 60px}
+    .kpi{grid-template-columns:repeat(2,1fr)}
+    .grid2{grid-template-columns:1fr}
+    .toc ol{columns:1}
+  }
+  @media print{
+    body{background:#fff}
+    .page{max-width:none;padding:0}
+    h2{page-break-after:avoid}
+    .card,.fig,.verdict{page-break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>GO2 四足平台加装 ST3215 总线舵机机械臂</h1>
+  <p class="sub">可行方案 · 含扭矩校核、装配接口、供电与抓取时序</p>
+  <div class="meta">
+    <span>对象：Unitree GO2 + Waveshare ST3215 六轴研学臂</span>
+    <span>目标：实现行走运输与静止抓取</span>
+    <span>版本：v1.0</span>
+  </div>
+
+  <div class="verdict">
+    <span class="tag">结论</span>
+    <h2>可以装、可以抓，但必须按"减载 + 分段"的方式做</h2>
+    <p>结构上装上去没问题：机械臂总重 2.6 kg，加上抓取物 2.85 kg，只占 GO2 额定负载 8 kg 的 <b>36%</b>；
+       完全前伸时重心只前移 27 mm，距前支撑边仍有 <b>323 mm</b> 裕度，静态倾覆安全系数 12.8。</p>
+    <p><b>真正的瓶颈是肩关节。</b>现状肩关节需要 2.86 N·m，而 ST3215 额定只有 0.98 N·m（<b>292%</b>），
+       堵转 2.94 N·m 也几乎顶满。这意味着"能举住，但一有晃动或加减速就会堵转→过流→掉力"。
+       所以方案的核心不是"怎么固定"，而是<b>把肩关节负载降回 70% 以内</b>。</p>
+    <div class="kpi">
+      <div><div class="l">整机增重占比</div><div class="v ok">36%</div></div>
+      <div><div class="l">肩关节占用（现状）</div><div class="v bad">292%</div></div>
+      <div><div class="l">肩关节占用（改造后）</div><div class="v ok">≤70%</div></div>
+      <div><div class="l">舵机峰值电流</div><div class="v bad">16.2 A</div></div>
+    </div>
+  </div>
+
+  <div class="toc">
+    <ol>
+      <li><a href="#s1">现场判读：这套臂到底怎么拆</a></li>
+      <li><a href="#s2">三条硬约束（先看这个）</a></li>
+      <li><a href="#s3">总体架构</a></li>
+      <li><a href="#s4">机械改造与装配接口</a></li>
+      <li><a href="#s5">供电方案</a></li>
+      <li><a href="#s6">控制架构与接口</a></li>
+      <li><a href="#s7">抓取作业时序</a></li>
+      <li><a href="#s8">实施计划与验收</a></li>
+      <li><a href="#s9">BOM 与预算</a></li>
+      <li><a href="#s10">风险与降级方案</a></li>
+    </ol>
+  </div>
+
+  <h2 id="s1">一、现场判读：这套臂到底怎么拆</h2>
+
+  <p>从照片看，这是一台典型的桌面级研学臂：<b>6 台 ST3215 直驱</b>（底座旋转、肩、肘、腕俯仰、腕旋转、夹爪），
+     臂杆是薄壁碳管，关节件为 3D 打印/CNC 混用，底座是一个浅灰壳，里面塞了树莓派、绿色扩展 PCB、隔离 DC-DC、
+     双 SMA 天线、触摸屏，还有喇叭模组。</p>
+
+  <p>关键认识：<b>底座里那些电子件，如果跟着臂一起转，就全部变成肩关节的重力负载。</b>
+     树莓派约 100 g、屏幕约 150 g、喇叭约 100 g、外壳约 300 g、PCB 与线束约 150 g，
+     合计 0.7~0.8 kg——相当于给肩关节平白多加了 30% 的力矩。</p>
+
+  <table>
+    <thead><tr><th>零件</th><th>处置</th><th>理由</th></tr></thead>
+    <tbody>
+      <tr><td>6 台 ST3215 舵机</td><td><span class="pill ok">复用</span></td><td>动力核心，保留；建议重贴编号便于标定</td></tr>
+      <tr><td>碳纤维臂杆</td><td><span class="pill warn">更换</span></td><td>需从 540 mm 缩到 400 mm，直接换新管比锯短更可靠</td></tr>
+      <tr><td>关节/夹爪结构件</td><td><span class="pill ok">复用</span></td><td>但要去掉多余的外壳包覆，能开减重孔就开</td></tr>
+      <tr><td>树莓派</td><td><span class="pill warn">移位</span></td><td>移到 GO2 背板（不随臂旋转），保留为臂控制器</td></tr>
+      <tr><td>绿色扩展 PCB</td><td><span class="pill warn">移位/改造</span></td><td>随电子仓下沉；需重新做一路总线出线到旋转部</td></tr>
+      <tr><td>触摸屏</td><td><span class="pill bad">拆除</span></td><td>对抓取无用，150 g 纯粹是肩关节负担；交互改到 PC/手机页面</td></tr>
+      <tr><td>喇叭模组</td><td><span class="pill bad">拆除</span></td><td>同上；语音播报可交给外置蓝牙音箱</td></tr>
+      <tr><td>底座外壳</td><td><span class="pill bad">拆除</span></td><td>换成开放式铝/碳背板，减重 0.3 kg 且便于检修</td></tr>
+      <tr><td>隔离 DC-DC / 天线</td><td><span class="pill warn">移位</span></td><td>并入背板电子仓，远离舵机电源走线</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <b>一句话原则：</b>随臂旋转的部分只留"舵机 + 碳管 + 关节 + 夹爪"，
+    目标 <b>≤ 0.9 kg</b>；所有电子件、电池、屏幕都固定在<b>不旋转</b>的背板上。
+    这样肩关节的重力力矩直接砍掉三分之一，是整套方案里性价比最高的一步。
+  </div>
+
+  <h2 id="s2">二、三条硬约束（先看这个）</h2>
+
+  <h3>约束一：肩关节必须降载到 70% 以内</h3>
+  <table>
+    <thead>
+      <tr><th>工况</th><th class="num">肩 N·m</th><th class="num">占额定</th><th>判定</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>现状：臂展 540 mm、旋转部分 2.6 kg、水平全伸</td><td class="num">4.79</td><td class="num">489%</td><td><span class="pill bad">不可用</span></td></tr>
+      <tr><td>只缩短臂长到 400 mm</td><td class="num">3.58</td><td class="num">365%</td><td><span class="pill bad">不可用</span></td></tr>
+      <tr><td>只减重到 1.8 kg</td><td class="num">3.77</td><td class="num">384%</td><td><span class="pill bad">不可用</span></td></tr>
+      <tr><td>缩短 + 减重（本方案目标）</td><td class="num">≤0.69</td><td class="num">≤70%</td><td><span class="pill ok">可连续工作</span></td></tr>
+      <tr><td>肩换 ST3025（40 kg·cm）</td><td class="num">1.30</td><td class="num">72%</td><td><span class="pill ok">可连续工作（备选）</span></td></tr>
+    </tbody>
+  </table>
+  <p>ST3215 在 12 V 下额定 10 kg·cm（0.98 N·m），堵转 30 kg·cm（2.94 N·m）。
+     <b>额定是"能长期转"的扭矩，堵转只是"能顶住一瞬间"。</b>
+     用 292% 额定去干活，等于全程靠堵转硬撑，温升会很快把扭矩吃掉。</p>
+
+  <h3>约束二：供电必须独立，峰值 16.2 A</h3>
+  <p>6 台舵机同时堵转是 16.2 A @12 V（194 W），典型作业电流也有 3.2 A。
+     GO2 母线是 28~33.6 V，<b>既不能直接接舵机（会烧），也不建议从 GO2 电池抽这一路</b>——
+     堵转瞬间的电压跌落会顺着母线影响 GO2 的控制器。</p>
+
+  <h3>约束三：动作时序必须写进代码</h3>
+  <p>四足平台 + 长臂最大的事故不是"抓不到"，是<b>边走边伸</b>时转向惯性把臂甩出去，
+     或者伸臂时重心偏移触发 GO2 的姿态保护。下面三条必须由程序强制，不靠人记：</p>
+  <ul>
+    <li>机身移动时，臂必须收到<b>运输姿态</b>（贴近机身、重心最低）</li>
+    <li>夹爪闭合前，先确认机身静止（<code>velocity &lt; 0.05 m/s</code>）</li>
+    <li>手臂伸展超过 200 mm 时，<b>禁止 GO2 转向</b></li>
+  </ul>
+
+  <h2 id="s3">三、总体架构</h2>
+
+  <div class="fig">
+    <svg viewBox="0 0 900 430" role="img" aria-label="系统架构图">
+      <defs>
+        <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 z" fill="#8b9bb4"/>
+        </marker>
+        <marker id="ar2" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 z" fill="#1d4ed8"/>
+        </marker>
+        <marker id="ar3" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 z" fill="#c2410c"/>
+        </marker>
+      </defs>
+
+      <!-- 控制层 -->
+      <rect x="30" y="26" width="200" height="96" rx="10" fill="#eef3ff" stroke="#b9cdf5"/>
+      <text x="130" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#1b3a7a">PC 上位机</text>
+      <text x="130" y="74" text-anchor="middle" font-size="11.5" fill="#455c80">GO2 控制 + 抓取编排</text>
+      <text x="130" y="92" text-anchor="middle" font-size="11.5" fill="#455c80">go2_console / go2_link</text>
+      <text x="130" y="110" text-anchor="middle" font-size="11" fill="#7b8ea8">状态机 + 安全联锁</text>
+
+      <!-- GO2 -->
+      <rect x="300" y="26" width="180" height="96" rx="10" fill="#f0fdf4" stroke="#b7e4c7"/>
+      <text x="390" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#15603a">Unitree GO2</text>
+      <text x="390" y="74" text-anchor="middle" font-size="11.5" fill="#3f6b52">四足运动 / 姿态</text>
+      <text x="390" y="92" text-anchor="middle" font-size="11.5" fill="#3f6b52">WebRTC :9991</text>
+      <text x="390" y="110" text-anchor="middle" font-size="11" fill="#7b8ea8">28~33.6 V · 8 kg 负载</text>
+
+      <!-- 树莓派 -->
+      <rect x="550" y="26" width="200" height="96" rx="10" fill="#fff7ed" stroke="#fed7aa"/>
+      <text x="650" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">树莓派 4B</text>
+      <text x="650" y="74" text-anchor="middle" font-size="11.5" fill="#8a5230">臂控制器（背板固定）</text>
+      <text x="650" y="92" text-anchor="middle" font-size="11.5" fill="#8a5230">HTTP :8081</text>
+      <text x="650" y="110" text-anchor="middle" font-size="11" fill="#7b8ea8">限位 / 电流保护 / 逆解</text>
+
+      <!-- 总线 -->
+      <rect x="550" y="196" width="200" height="72" rx="10" fill="#fff" stroke="#d8e0ec"/>
+      <text x="650" y="222" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b3a52">USB → 半双工 TTL</text>
+      <text x="650" y="242" text-anchor="middle" font-size="11.5" fill="#66748a">1 Mbps · 菊花链</text>
+      <text x="650" y="258" text-anchor="middle" font-size="11" fill="#8b9bb4">ID 1~6</text>
+
+      <!-- 舵机 -->
+      <rect x="300" y="196" width="180" height="72" rx="10" fill="#fff" stroke="#d8e0ec"/>
+      <text x="390" y="222" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b3a52">ST3215 × 6</text>
+      <text x="390" y="242" text-anchor="middle" font-size="11.5" fill="#66748a">12 V · 30 kg·cm 堵转</text>
+      <text x="390" y="258" text-anchor="middle" font-size="11" fill="#8b9bb4">角度/电流/温度回读</text>
+
+      <!-- 机械臂 -->
+      <rect x="30" y="196" width="200" height="72" rx="10" fill="#f8fafc" stroke="#d8e0ec"/>
+      <text x="130" y="222" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b3a52">机械臂 + 平行夹爪</text>
+      <text x="130" y="242" text-anchor="middle" font-size="11.5" fill="#66748a">臂展 400 mm</text>
+      <text x="130" y="258" text-anchor="middle" font-size="11" fill="#8b9bb4">旋转部分 ≤ 0.9 kg</text>
+
+      <!-- 电源 -->
+      <rect x="300" y="330" width="450" height="70" rx="10" fill="#fef2f2" stroke="#fecdd3"/>
+      <text x="525" y="356" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9f1239">12 V 独立电源（3S 锂电 或 33.6 V→12 V DC-DC 10 A）</text>
+      <text x="525" y="378" text-anchor="middle" font-size="11.5" fill="#8a4a5c">10 A 保险 · 总开关 · 4700 µF 缓冲 · 不并入 GO2 母线</text>
+
+      <!-- 连线 -->
+      <line x1="230" y1="70" x2="296" y2="70" stroke="#8b9bb4" stroke-width="1.6" marker-end="url(#ar)"/>
+      <text x="263" y="62" text-anchor="middle" font-size="10.5" fill="#7b8ea8">WebRTC</text>
+
+      <line x1="480" y1="70" x2="546" y2="70" stroke="#8b9bb4" stroke-width="1.6" marker-end="url(#ar)"/>
+      <text x="513" y="62" text-anchor="middle" font-size="10.5" fill="#7b8ea8">HTTP</text>
+
+      <line x1="650" y1="122" x2="650" y2="192" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#ar2)"/>
+      <text x="690" y="162" font-size="10.5" fill="#1d4ed8">USB</text>
+
+      <line x1="546" y1="232" x2="484" y2="232" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#ar2)"/>
+      <text x="515" y="224" text-anchor="middle" font-size="10.5" fill="#1d4ed8">总线</text>
+
+      <line x1="296" y1="232" x2="234" y2="232" stroke="#7b8ea8" stroke-width="1.6" marker-end="url(#ar)"/>
+      <text x="265" y="224" text-anchor="middle" font-size="10.5" fill="#7b8ea8">机械</text>
+
+      <line x1="390" y1="322" x2="390" y2="272" stroke="#c2410c" stroke-width="1.8" marker-end="url(#ar3)"/>
+      <line x1="650" y1="322" x2="650" y2="272" stroke="#c2410c" stroke-width="1.8" marker-end="url(#ar3)"/>
+      <text x="525" y="316" text-anchor="middle" font-size="10.5" fill="#c2410c">12 V 供电（舵机 / 树莓派经 5 V DC-DC）</text>
+    </svg>
+    <div class="cap">图 1　三层解耦：GO2 管运动、树莓派管臂、PC 管编排；电源独立成一路</div>
+  </div>
+
+  <p>分层的用意是<b>任何一层挂掉，其余仍安全</b>：
+     树莓派死机，GO2 还能走回原位；GO2 失联，臂保持在最后一个姿态；PC 断开，两边各自停住。</p>
+
+  <h2 id="s4">四、机械改造与装配接口</h2>
+
+  <h3>4.1 臂长从 540 mm 收到 400 mm</h3>
+  <p>力矩随伸展长度近似线性增长，这一刀能砍掉约 26% 的肩扭矩。建议直接换新碳管，
+     不要锯原管（原管两端有配合孔，锯短后同轴度难保证）。</p>
+  <table>
+    <thead><tr><th>段</th><th class="num">现状</th><th class="num">改造后</th><th>做法</th></tr></thead>
+    <tbody>
+      <tr><td>大臂（肩→肘）</td><td class="num">220 mm</td><td class="num">160 mm</td><td>换 16 mm 外径薄壁碳管，两端重新配孔</td></tr>
+      <tr><td>小臂（肘→腕）</td><td class="num">220 mm</td><td class="num">160 mm</td><td>同上；线束从管内走，留 30 mm 余量</td></tr>
+      <tr><td>腕段</td><td class="num">100 mm</td><td class="num">80 mm</td><td>保留原腕舵机，缩短连接板</td></tr>
+      <tr><td>合计臂展</td><td class="num">540 mm</td><td class="num">400 mm</td><td>仍可覆盖 GO2 身侧 ±0.35 m 的取物范围</td></tr>
+    </tbody>
+  </table>
+
+  <div class="warnbox note">
+    <b>缩臂之后要重新标定零位。</b>碳管长度变了，原来的"肩 0° = 水平"对应关系会漂。
+    每换一次管，都要跑一遍零位标定并把结果写进配置文件，否则逆解会系统性偏差。
+  </div>
+
+  <h3>4.2 GO2 背部接口</h3>
+  <p>GO2 顶部预留了拓展安装螺纹孔（<b>以实车拓印为准</b>，先用卡尺量孔距并做 1:1 纸样）。
+     转接板设计要点：</p>
+  <ul>
+    <li><b>板材</b>：6 mm 6061 铝板（或 5 mm 碳板），外形略小于 GO2 背部轮廓，避免挡住散热孔</li>
+    <li><b>固定</b>：4 颗原孔位螺栓 + 防松垫圈 + 中强度螺纹胶，扭矩按 M6 约 8 N·m</li>
+    <li><b>减振</b>：转接板与臂底座之间加 4 个 M4 橡胶减振柱（邵氏 40~50A，直径 20 mm，高 15~20 mm）</li>
+    <li><b>快拆</b>：臂底座与转接板用 4 颗手拧 M5，便于整臂取下充电或维护</li>
+    <li><b>避让</b>：确认不压到背部开关、Type-C/以太网口、以及四条腿的最大摆幅</li>
+  </ul>
+
+  <div class="fig">
+    <svg viewBox="0 0 900 330" role="img" aria-label="装配层次爆炸图">
+      <defs>
+        <marker id="up" markerWidth="8" markerHeight="8" refX="4" refY="1" orient="auto">
+          <path d="M0,7 L4,0 L8,7 z" fill="#9aa8bd"/>
+        </marker>
+      </defs>
+
+      <!-- 臂（最上） -->
+      <rect x="330" y="22" width="240" height="44" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+      <text x="450" y="49" text-anchor="middle" font-size="12.5" font-weight="650" fill="#334155">机械臂旋转部分（舵机塔 + 碳管 + 夹爪）≤ 0.9 kg</text>
+
+      <!-- 减振 -->
+      <g fill="#fef3c7" stroke="#fbbf24">
+        <rect x="345" y="98" width="26" height="30" rx="4"/>
+        <rect x="425" y="98" width="26" height="30" rx="4"/>
+        <rect x="505" y="98" width="26" height="30" rx="4"/>
+        <rect x="562" y="98" width="26" height="30" rx="4"/>
+      </g>
+      <text x="640" y="118" font-size="11.5" fill="#92700c">M4 橡胶减振柱 ×4</text>
+
+      <!-- 转接板 -->
+      <rect x="300" y="160" width="300" height="40" rx="7" fill="#e2e8f0" stroke="#a8b6c8"/>
+      <text x="450" y="185" text-anchor="middle" font-size="12.5" font-weight="650" fill="#334155">6 mm 铝转接板（快拆）</text>
+
+      <!-- 螺栓 -->
+      <g fill="#94a3b8">
+        <circle cx="322" cy="232" r="6"/><circle cx="578" cy="232" r="6"/>
+      </g>
+      <text x="640" y="236" font-size="11.5" fill="#64748b">M6 原孔位 ×4 + 防松</text>
+
+      <!-- GO2 -->
+      <rect x="270" y="252" width="360" height="46" rx="9" fill="#dcfce7" stroke="#86d3a5"/>
+      <text x="450" y="280" text-anchor="middle" font-size="12.5" font-weight="650" fill="#15603a">GO2 背部（不改本体结构）</text>
+
+      <!-- 箭头 -->
+      <line x1="450" y1="70" x2="450" y2="94" stroke="#9aa8bd" stroke-width="1.4" marker-end="url(#up)"/>
+      <line x1="450" y1="132" x2="450" y2="156" stroke="#9aa8bd" stroke-width="1.4" marker-end="url(#up)"/>
+      <line x1="450" y1="204" x2="450" y2="248" stroke="#9aa8bd" stroke-width="1.4" marker-end="url(#up)"/>
+
+      <!-- 侧注 -->
+      <line x1="300" y1="44" x2="232" y2="44" stroke="#cbd5e1"/>
+      <text x="226" y="47" text-anchor="end" font-size="11" fill="#64748b">电子仓不在此层</text>
+      <line x1="300" y1="180" x2="232" y2="180" stroke="#cbd5e1"/>
+      <text x="226" y="183" text-anchor="end" font-size="11" fill="#64748b">树莓派/电池固定在这层</text>
+    </svg>
+    <div class="cap">图 2　装配层次：臂 → 减振柱 → 转接板 → GO2 背部；电子仓挂在转接板下方，不随臂旋转</div>
+  </div>
+
+  <h3>4.3 走线与旋转关节</h3>
+  <p>底座旋转会让线束扭转，这是最容易磨断线的地方。两种做法：</p>
+  <ul>
+    <li><b>简单法</b>：线束留一圈"服务环"（直径约 80 mm），限制旋转角在 ±150°，超限就软件限位</li>
+    <li><b>可靠法</b>：加一个 6 线滑环（12 V 2 A ×2 + 信号 ×4），可 360° 连续转，成本约 150~250 元</li>
+  </ul>
+
+  <h2 id="s5">五、供电方案</h2>
+
+  <p>两条路可选，<b>首选独立电池</b>——不动 GO2 任何电气，不改保修，故障域也隔离。</p>
+
+  <div class="fig">
+    <svg viewBox="0 0 900 250" role="img" aria-label="供电拓扑图">
+      <defs>
+        <marker id="pw" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 z" fill="#c2410c"/>
+        </marker>
+      </defs>
+      <!-- 电源 -->
+      <rect x="24" y="86" width="140" height="62" rx="9" fill="#fef2f2" stroke="#fca5a5"/>
+      <text x="94" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#9f1239">3S 锂电 11.1 V</text>
+      <text x="94" y="130" text-anchor="middle" font-size="11" fill="#8a4a5c">5000 mAh · XT60</text>
+
+      <!-- 保险开关 -->
+      <rect x="196" y="92" width="112" height="50" rx="8" fill="#fff" stroke="#d8e0ec"/>
+      <text x="252" y="113" text-anchor="middle" font-size="11.5" font-weight="650" fill="#334155">10 A 保险</text>
+      <text x="252" y="130" text-anchor="middle" font-size="11" fill="#66748a">+ 总开关</text>
+
+      <!-- 电容 -->
+      <rect x="340" y="92" width="100" height="50" rx="8" fill="#fff" stroke="#d8e0ec"/>
+      <text x="390" y="113" text-anchor="middle" font-size="11.5" font-weight="650" fill="#334155">4700 µF</text>
+      <text x="390" y="130" text-anchor="middle" font-size="11" fill="#66748a">缓冲</text>
+
+      <!-- 分两路 -->
+      <rect x="474" y="40" width="150" height="52" rx="8" fill="#fff" stroke="#d8e0ec"/>
+      <text x="549" y="61" text-anchor="middle" font-size="11.5" font-weight="650" fill="#334155">舵机总线 12 V</text>
+      <text x="549" y="78" text-anchor="middle" font-size="11" fill="#66748a">限流 1.5 A/台</text>
+
+      <rect x="474" y="142" width="150" height="52" rx="8" fill="#fff" stroke="#d8e0ec"/>
+      <text x="549" y="163" text-anchor="middle" font-size="11.5" font-weight="650" fill="#334155">DC-DC 5 V/3 A</text>
+      <text x="549" y="180" text-anchor="middle" font-size="11" fill="#66748a">树莓派</text>
+
+      <!-- 负载 -->
+      <rect x="660" y="34" width="150" height="64" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="735" y="58" text-anchor="middle" font-size="11.5" font-weight="650" fill="#334155">ST3215 × 6</text>
+      <text x="735" y="76" text-anchor="middle" font-size="11" fill="#66748a">典型 3.2 A</text>
+      <text x="735" y="91" text-anchor="middle" font-size="11" fill="#9f1239">峰值 16.2 A</text>
+
+      <rect x="660" y="136" width="150" height="64" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="735" y="160" text-anchor="middle" font-size="11.5" font-weight="650" fill="#334155">树莓派 4B</text>
+      <text x="735" y="178" text-anchor="middle" font-size="11" fill="#66748a">约 1.8 A @12 V</text>
+
+      <!-- 线 -->
+      <line x1="164" y1="117" x2="192" y2="117" stroke="#c2410c" stroke-width="2" marker-end="url(#pw)"/>
+      <line x1="308" y1="117" x2="336" y2="117" stroke="#c2410c" stroke-width="2" marker-end="url(#pw)"/>
+      <line x1="440" y1="117" x2="470" y2="90" stroke="#c2410c" stroke-width="2" marker-end="url(#pw)"/>
+      <line x1="440" y1="117" x2="470" y2="150" stroke="#c2410c" stroke-width="2" marker-end="url(#pw)"/>
+      <line x1="624" y1="66" x2="656" y2="66" stroke="#c2410c" stroke-width="2" marker-end="url(#pw)"/>
+      <line x1="624" y1="168" x2="656" y2="168" stroke="#c2410c" stroke-width="2" marker-end="url(#pw)"/>
+
+      <!-- 急停 -->
+      <rect x="196" y="192" width="256" height="40" rx="8" fill="#fff1f3" stroke="#fda4af"/>
+      <text x="324" y="217" text-anchor="middle" font-size="11.5" font-weight="650" fill="#9f1239">机械急停（常闭，串在总回路）</text>
+      <line x1="324" y1="192" x2="324" y2="146" stroke="#fda4af" stroke-width="1.4" stroke-dasharray="4 3"/>
+    </svg>
+    <div class="cap">图 3　供电拓扑：独立 12 V → 保险/开关 → 大电容 → 舵机与树莓派分路</div>
+  </div>
+
+  <h3>5.1 关键参数</h3>
+  <table>
+    <thead><tr><th>项目</th><th>取值</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>舵机电压</td><td>11.1~12.6 V</td><td>3S 锂电满电 12.6 V，在 ST3215 允许范围内</td></tr>
+      <tr><td>总线线径</td><td>18 AWG</td><td>峰值 16 A 时压降可控；信号线 22 AWG</td></tr>
+      <tr><td>保险</td><td>10 A 慢熔</td><td>避开启动涌流，又能切断短路</td></tr>
+      <tr><td>缓冲电容</td><td>≥4700 µF / 25 V</td><td>吸收堵转瞬间的电流冲击，防止总线复位</td></tr>
+      <tr><td>单舵机限流</td><td>1.5 A 触发降速</td><td>用 ST3215 的负载/电流回读实现</td></tr>
+      <tr><td>备选方案</td><td>33.6 V→12 V 10 A DC-DC</td><td>从 GO2 取电时可省电池，但必须隔离并加 TVS</td></tr>
+    </tbody>
+  </table>
+
+  <div class="danger note">
+    <b>不要省掉机械急停。</b>软件限流依赖树莓派活着；一旦树莓派死机且舵机正顶着重物，
+    只有物理断电能让它停下来。急停按钮串在总回路，装在背板上随手可及的位置。
+  </div>
+
+  <h2 id="s6">六、控制架构与接口</h2>
+
+  <p>树莓派只做一件事：<b>把 HTTP 请求翻译成总线舵机指令，并守住限位和电流</b>。
+     它不参与 GO2 的运动闭环，也不需要知道狗在哪。</p>
+
+  <h3>6.1 臂侧接口（树莓派）</h3>
+  <table>
+    <thead><tr><th>接口</th><th>方法</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td><code>/pose</code></td><td>POST</td><td>六个关节目标角，带速度与加速度上限</td></tr>
+      <tr><td><code>/grip</code></td><td>POST</td><td>夹爪开合，带电流阈值（夹紧即停，不硬顶）</td></tr>
+      <tr><td><code>/home</code></td><td>POST</td><td>回运输姿态（收拢、重心最低）</td></tr>
+      <tr><td><code>/state</code></td><td>GET</td><td>各关节角度、电流、温度、限位标志</td></tr>
+      <tr><td><code>/estop</code></td><td>POST</td><td>立即卸力（扭矩关断），臂自由下垂</td></tr>
+    </tbody>
+  </table>
+
+  <h3>6.2 与 GO2 的联锁（PC 侧）</h3>
+  <pre><code># 抓取前的强制检查，任何一条不满足就拒绝伸臂
+def can_reach():
+    if link.state.get("velocity") and max(abs(v) for v in link.state["velocity"]) &gt; 0.05:
+        return False, "机身未静止"
+    if link.state.get("gait_type") not in (0, 1):
+        return False, "步态不支持精细作业"
+    arm = requests.get(f"{ARM}/state", timeout=1).json()
+    if any(j["temp"] &gt; 65 for j in arm["joints"]):
+        return False, "舵机过热"
+    return True, "ok"</code></pre>
+
+  <div class="note">
+    <b>复用已有链路。</b>GO2 侧直接沿用已经跑通的 <code>go2_link.py</code>
+    （WebRTC 控制、状态订阅、10 Hz 发射即走），臂侧新增一个 <code>arm_server.py</code>。
+    两边都是 HTTP，编排脚本放在 PC 上，不引入新的中间件。
+  </div>
+
+  <h2 id="s7">七、抓取作业时序</h2>
+
+  <div class="fig">
+    <svg viewBox="0 0 900 300" role="img" aria-label="抓取状态机">
+      <defs>
+        <marker id="fl" markerWidth="8" markerHeight="8" refX="6" refY="2.5" orient="auto">
+          <path d="M0,0 L6,2.5 L0,5 z" fill="#64748b"/>
+        </marker>
+        <marker id="flr" markerWidth="8" markerHeight="8" refX="6" refY="2.5" orient="auto">
+          <path d="M0,0 L6,2.5 L0,5 z" fill="#be123c"/>
+        </marker>
+      </defs>
+
+      <g font-size="11" text-anchor="middle">
+        <rect x="24" y="112" width="92" height="46" rx="8" fill="#eef3ff" stroke="#b9cdf5"/>
+        <text x="70" y="133" font-weight="650" fill="#1b3a7a">IDLE</text>
+        <text x="70" y="149" fill="#5b6f8f">待命</text>
+
+        <rect x="146" y="112" width="106" height="46" rx="8" fill="#f0fdf4" stroke="#b7e4c7"/>
+        <text x="199" y="133" font-weight="650" fill="#15603a">NAV</text>
+        <text x="199" y="149" fill="#4a7a5e">臂收拢行走</text>
+
+        <rect x="282" y="112" width="106" height="46" rx="8" fill="#f0fdf4" stroke="#b7e4c7"/>
+        <text x="335" y="133" font-weight="650" fill="#15603a">ALIGN</text>
+        <text x="335" y="149" fill="#4a7a5e">站稳对准</text>
+
+        <rect x="418" y="112" width="106" height="46" rx="8" fill="#fff7ed" stroke="#fed7aa"/>
+        <text x="471" y="133" font-weight="650" fill="#9a3412">REACH</text>
+        <text x="471" y="149" fill="#8a5230">限速伸展</text>
+
+        <rect x="554" y="112" width="106" height="46" rx="8" fill="#fff7ed" stroke="#fed7aa"/>
+        <text x="607" y="133" font-weight="650" fill="#9a3412">GRIP</text>
+        <text x="607" y="149" fill="#8a5230">电流阈值闭合</text>
+
+        <rect x="690" y="112" width="106" height="46" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+        <text x="743" y="133" font-weight="650" fill="#334155">LIFT</text>
+        <text x="743" y="149" fill="#5b6b80">先收臂再移动</text>
+
+        <rect x="418" y="24" width="200" height="44" rx="8" fill="#fff1f3" stroke="#fda4af"/>
+        <text x="518" y="44" font-weight="650" fill="#9f1239">FAULT（过流/过热/跌倒）</text>
+        <text x="518" y="59" fill="#8a4a5c">立即卸力并收臂</text>
+      </g>
+
+      <g stroke="#64748b" stroke-width="1.5" fill="none">
+        <line x1="116" y1="135" x2="142" y2="135" marker-end="url(#fl)"/>
+        <line x1="252" y1="135" x2="278" y2="135" marker-end="url(#fl)"/>
+        <line x1="388" y1="135" x2="414" y2="135" marker-end="url(#fl)"/>
+        <line x1="524" y1="135" x2="550" y2="135" marker-end="url(#fl)"/>
+        <line x1="660" y1="135" x2="686" y2="135" marker-end="url(#fl)"/>
+      </g>
+
+      <path d="M743,158 C743,215 199,215 199,162" stroke="#64748b" stroke-width="1.5"
+            fill="none" marker-end="url(#fl)" stroke-dasharray="5 4"/>
+      <text x="470" y="232" text-anchor="middle" font-size="10.5" fill="#64748b">返回运输姿态，继续下一个目标</text>
+
+      <g stroke="#be123c" stroke-width="1.4" fill="none" stroke-dasharray="4 3">
+        <path d="M471,112 L471,72"/>
+        <path d="M607,112 L607,72 L520,72"/>
+        <path d="M743,112 L743,72 L610,72"/>
+      </g>
+      <text x="500" y="88" font-size="10.5" fill="#be123c">任意状态可触发</text>
+    </svg>
+    <div class="cap">图 4　状态机：伸臂前必须站稳，抬升后先收臂再行走，FAULT 优先于一切</div>
+  </div>
+
+  <h3>7.1 一个完整的抓取循环</h3>
+  <div class="step"><div class="n">1</div><div class="b"><b>收臂行走到位</b>　臂保持运输姿态（贴近机身），GO2 以低速移动到目标前方 0.3~0.4 m。</div></div>
+  <div class="step"><div class="n">2</div><div class="b"><b>站稳</b>　发 <code>StopMove</code>，等 <code>velocity &lt; 0.05</code> 持续 0.5 s，再发 <code>BalanceStand</code> 稳住姿态。</div></div>
+  <div class="step"><div class="n">3</div><div class="b"><b>伸展对位</b>　按限速伸展，肩角不进入"低位前伸"区（这个区肩扭矩最大）。优先用收肘而不是硬抬肩。</div></div>
+  <div class="step"><div class="n">4</div><div class="b"><b>闭合夹爪</b>　设电流阈值（约 1.0~1.2 A），夹到目标就停，不硬顶——硬顶会让舵机持续堵转。</div></div>
+  <div class="step"><div class="n">5</div><div class="b"><b>先收臂再移动</b>　垂直抬升 50 mm，收肘，回到运输姿态，最后才允许 GO2 迈步。</div></div>
+
+  <h3>7.2 姿态约束（写进软限位）</h3>
+  <table>
+    <thead><tr><th>约束</th><th>阈值</th><th>原因</th></tr></thead>
+    <tbody>
+      <tr><td>大臂工作角</td><td>≥ 95°（相对水平，即接近竖直）</td><td>避免低位前伸带来的最大肩扭矩</td></tr>
+      <tr><td>肘关节</td><td>优先弯曲，靠收肘缩短力臂</td><td>肘弯曲时肩的等效力臂同步变小</td></tr>
+      <tr><td>单次伸展时长</td><td>&lt; 10 s，间隙回位散热</td><td>即使 70% 额定，长时间顶着重物也会积热</td></tr>
+      <tr><td>负载上限</td><td>≤ 250 g（建议 150 g）</td><td>留出动态余量；超过就先把物体放下再说</td></tr>
+      <tr><td>转向禁止</td><td>伸展 &gt; 200 mm 时锁转向</td><td>转向惯性会把臂甩出去</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="s8">八、实施计划与验收</h2>
+
+  <p>建议分五步走，<b>P0 先做一个"零改造可演示版"</b>，让客户先看到效果，再决定要不要投改造。</p>
+
+  <table>
+    <thead><tr><th>阶段</th><th>内容</th><th>产出</th><th class="num">工时</th></tr></thead>
+    <tbody>
+      <tr><td><b>P0 快速验证</b></td><td>臂保持原样，只做"底座旋转 + 腕/夹爪"取放，臂全程收拢；装一块临时转接板</td><td>能抓能放的演示视频</td><td class="num">1.5 天</td></tr>
+      <tr><td><b>P1 机械</b></td><td>测绘孔位、做铝转接板、减振柱、快拆、拆壳减重</td><td>整臂可快拆上机</td><td class="num">2 天</td></tr>
+      <tr><td><b>P2 臂改造</b></td><td>换 400 mm 碳管、重做零位标定、开减重孔</td><td>旋转部分 ≤0.9 kg</td><td class="num">2 天</td></tr>
+      <tr><td><b>P3 电气</b></td><td>独立电池、保险、急停、大电容、总线走线、滑环/服务环</td><td>可连续供电 2 h</td><td class="num">2 天</td></tr>
+      <tr><td><b>P4 软件</b></td><td>总线驱动、限位、电流保护、逆解、状态机、与 GO2 联锁</td><td>一键抓取循环</td><td class="num">2.5 天</td></tr>
+      <tr><td><b>P5 联调</b></td><td>行走振动测试、抓取成功率、跌倒保护</td><td>验收报告</td><td class="num">2 天</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8.1 验收标准</h3>
+  <table>
+    <thead><tr><th>指标</th><th>目标</th><th>测法</th></tr></thead>
+    <tbody>
+      <tr><td>静止抓取成功率</td><td>≥ 90%</td><td>100~200 g 目标物，连续 20 次</td></tr>
+      <tr><td>运输可靠性</td><td>100 次行走无松动</td><td>收臂行走 100 趟后检查螺栓扭矩</td></tr>
+      <tr><td>舵机温度</td><td>&lt; 65 °C</td><td>连续 10 次抓取后红外测温</td></tr>
+      <tr><td>肩关节电流</td><td>&lt; 1.5 A 持续</td><td>总线回读，记录峰值</td></tr>
+      <tr><td>跌倒响应</td><td>&lt; 0.5 s 收臂</td><td>IMU 角度超阈值触发</td></tr>
+      <tr><td>GO2 步态</td><td>增重后无明显异常</td><td>对比加装前后同速度下的 IMU 波动</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="s9">九、BOM 与预算</h2>
+
+  <table>
+    <thead><tr><th>项目</th><th>规格</th><th class="num">数量</th><th class="num">单价</th><th class="num">小计</th></tr></thead>
+    <tbody>
+      <tr><td>铝转接板</td><td>6 mm 6061，200×160，CNC</td><td class="num">1</td><td class="num">280</td><td class="num">280</td></tr>
+      <tr><td>橡胶减振柱</td><td>M4，邵氏 45A，高 18 mm</td><td class="num">8</td><td class="num">5</td><td class="num">40</td></tr>
+      <tr><td>螺栓/防松件</td><td>M6 沉头、M5 手拧、垫圈、螺纹胶</td><td class="num">1 套</td><td class="num">60</td><td class="num">60</td></tr>
+      <tr><td>碳纤维管</td><td>16 mm 外径 × 1 mm，500 mm</td><td class="num">2</td><td class="num">35</td><td class="num">70</td></tr>
+      <tr><td>3S 锂电</td><td>11.1 V 5000 mAh，XT60</td><td class="num">1</td><td class="num">220</td><td class="num">220</td></tr>
+      <tr><td>平衡充电器</td><td>3S 专用</td><td class="num">1</td><td class="num">90</td><td class="num">90</td></tr>
+      <tr><td>保险座 + 总开关</td><td>10 A 慢熔，船型开关</td><td class="num">1 套</td><td class="num">45</td><td class="num">45</td></tr>
+      <tr><td>电解电容</td><td>4700 µF / 25 V</td><td class="num">2</td><td class="num">12</td><td class="num">24</td></tr>
+      <tr><td>DC-DC 降压</td><td>12 V→5 V 3 A</td><td class="num">1</td><td class="num">30</td><td class="num">30</td></tr>
+      <tr><td>急停按钮</td><td>常闭，22 mm</td><td class="num">1</td><td class="num">28</td><td class="num">28</td></tr>
+      <tr><td>线材/套管</td><td>18 AWG + 22 AWG + 螺旋管</td><td class="num">1 套</td><td class="num">80</td><td class="num">80</td></tr>
+      <tr><td>滑环（可选）</td><td>6 线，12 V 2 A</td><td class="num">1</td><td class="num">200</td><td class="num">200</td></tr>
+      <tr><td>ST3025（可选）</td><td>40 kg·cm，备选肩关节</td><td class="num">1</td><td class="num">180</td><td class="num">180</td></tr>
+    </tbody>
+  </table>
+  <p><b>合计约 1 070 元</b>（不含滑环与备选舵机时约 690 元）。机械臂本体、树莓派、树莓派摄像头均复用现有件。</p>
+
+  <h2 id="s10">十、风险与降级方案</h2>
+
+  <table>
+    <thead><tr><th>风险</th><th>概率</th><th>影响</th><th>对策</th></tr></thead>
+    <tbody>
+      <tr><td>肩关节过热掉力</td><td><span class="pill bad">高</span></td><td><span class="pill bad">高</span></td><td>姿态限位 + 电流监控 + 单次 &lt;10 s + 间隙回位</td></tr>
+      <tr><td>行走振动导致螺栓松动</td><td><span class="pill bad">高</span></td><td><span class="pill warn">中</span></td><td>螺纹胶 + 防松垫 + 减振柱 + 每班次检查</td></tr>
+      <tr><td>重心偏移影响步态</td><td><span class="pill warn">中</span></td><td><span class="pill bad">高</span></td><td>电子仓下沉配平 + 收臂行走 + 限速</td></tr>
+      <tr><td>供电掉压导致总线复位</td><td><span class="pill warn">中</span></td><td><span class="pill bad">高</span></td><td>独立电池 + 4700 µF + 单台限流 1.5 A</td></tr>
+      <tr><td>跌倒砸坏臂</td><td><span class="pill warn">中</span></td><td><span class="pill bad">高</span></td><td>IMU 跌倒检测 0.5 s 内卸力收臂 + 机械限位</td></tr>
+      <tr><td>舵机堵转烧毁</td><td><span class="pill warn">中</span></td><td><span class="pill bad">高</span></td><td>电流阈值切断 + 温度保护 + 定期换齿轮脂</td></tr>
+      <tr><td>旋转关节磨断线束</td><td><span class="pill warn">中</span></td><td><span class="pill warn">中</span></td><td>服务环限 ±150°，或上滑环</td></tr>
+    </tbody>
+  </table>
+
+  <h3>10.1 三条降级路线</h3>
+  <div class="card">
+    <p><b>降级 A（最省事）：</b>臂完全收拢，只做"底座旋转 + 腕俯仰 + 夹爪"。相当于把机械臂当"旋转托盘 + 夹爪"，
+       放弃大臂伸展。零结构改造，1 天能演示，适合展厅互动（递物、举牌）。</p>
+    <p><b>降级 B（推荐过渡）：</b>缩到 400 mm 但暂不减重，接受肩关节 100~150% 额定的临界状态，
+       只做"断续作业 + 每次 &lt;10 s"，先把整套链路跑通，再决定是否投减重。</p>
+    <p><b>降级 C（换关节）：</b>肩换 ST3025（40 kg·cm），臂展可保 500 mm，肩降到 72% 额定。
+       代价是要改肩部安装孔位，成本 +180 元。</p>
+  </div>
+
+  <hr>
+  <p class="sub" style="margin:0">
+    数据来源：ST3215 官方参数（额定 10 kg·cm、堵转 30 kg·cm @12 V、堵转电流 2.7 A、单台 69 g）；
+    GO2 官方参数（整机约 15 kg、额定负载 8 kg、站立 70×31×40 cm、供电 28~33.6 V）。
+    臂长与质量为依据照片的估算值，<b>装车前请用卡尺与电子秤复测，替换本文对应参数后重跑校核</b>。
+  </p>
+
+</div>
+</body>
+</html>

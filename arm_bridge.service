@@ -1,0 +1,16 @@
+[Unit]
+Description=GO2 Arm Bridge (P1)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/unitree/go2_arm
+ExecStart=/usr/bin/python3 -u /home/unitree/go2_arm/arm_bridge.py
+Restart=always
+RestartSec=3
+StandardOutput=append:/home/unitree/go2_arm/arm_bridge.log
+StandardError=append:/home/unitree/go2_arm/arm_bridge.log
+
+[Install]
+WantedBy=default.target
